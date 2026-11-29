@@ -13,7 +13,7 @@ const statusValues = ["replied", "skipped", "failed"] as const;
 
 const updateSchema = z.object({
   status: z.enum(statusValues),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function PATCH(

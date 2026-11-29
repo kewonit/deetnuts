@@ -8,11 +8,35 @@ updates:
       time: "03:00"
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
+    # Majors open as their own PRs so one breaking change cannot hold back the rest.
     groups:
       production-dependencies:
         dependency-type: production
+        update-types: [minor, patch]
       development-dependencies:
         dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Tailwind 4 is a migration of every page's styles, not a version bump.
+      - dependency-name: tailwindcss
+        update-types:
+          - version-update:semver-major
+      # tailwind-merge 3 only understands Tailwind 4 classes.
+      - dependency-name: tailwind-merge
+        update-types:
+          - version-update:semver-major
+      # TypeScript 7 drops the compiler API that Next.js and typescript-eslint call.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # eslint-plugin-react, jsx-a11y and import (via eslint-config-next) do not accept ESLint 10 yet.
+      - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
+      # The js-yaml override also pins @eslint/eslintrc, which needs js-yaml 4.
+      - dependency-name: js-yaml
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: docker
     directory: /
@@ -31,6 +55,15 @@ updates:
       time: "03:20"
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
+    groups:
+      ejam-dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 drops the compiler API that next build in apps/web calls.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
@@ -40,3 +73,7 @@ updates:
       time: "03:30"
       timezone: Asia/Kolkata
     open-pull-requests-limit: 3
+    # CodeQL init and analyze must move together, so all actions share one PR.
+    groups:
+      github-actions:
+        patterns: ["*"]

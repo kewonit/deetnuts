@@ -1,6 +1,6 @@
 "use client";
 
-import Lottie from "lottie-react";
+import { Lottie } from "lottie-react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "@ejam/ui/lib/utils";
 import loadAnimation from "@/public/ejam/lottie/load.json";
@@ -29,7 +29,8 @@ export function LoadingAnimation({
 
   return (
     <Lottie
-      animationData={loadAnimation}
+      src={loadAnimation}
+      autoplay
       loop
       aria-hidden
       className={cn("size-6 shrink-0 invert dark:invert-0", className)}
