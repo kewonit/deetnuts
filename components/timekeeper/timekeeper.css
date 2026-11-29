@@ -493,6 +493,43 @@
     0 10px 24px color-mix(in srgb, var(--tk-live) 28%, transparent)
   );
 }
+.timekeeper .tk-state-border {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tk-live) 45%, var(--text-secondary));
+  stroke-opacity: 0.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.timekeeper .tk-map-state {
+  pointer-events: none;
+}
+.timekeeper .tk-map-state span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 7.5em;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-shadow:
+    0 0 2px var(--bg-primary),
+    0 0 2px var(--bg-primary);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.timekeeper .tk-map-states .tk-map-state:not(.tk-map-state-small) span,
+.timekeeper .tk-map-states-all .tk-map-state span {
+  opacity: 0.85;
+}
+.timekeeper .tk-map-state.tk-label-hidden span {
+  visibility: hidden;
+}
 .timekeeper .tk-map-place-label {
   color: var(--text-secondary);
   font-size: 10px;
@@ -524,8 +561,9 @@
 }
 .timekeeper .tk-map-city span {
   left: 7px;
-  top: -8px;
+  top: -7px;
   font-size: 11px;
+  line-height: 1.25;
   font-weight: 600;
   white-space: nowrap;
   color: var(--text-secondary);

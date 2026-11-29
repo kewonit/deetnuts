@@ -1,5 +1,5 @@
 "use client";
-import type { GeoJsonObject } from "geojson";
+import type { FeatureCollection, GeoJsonObject } from "geojson";
 import type {
   LatLng,
   LatLngBounds,
@@ -13,6 +13,24 @@ import type { StudySession } from "./use-study-sessions";
 // Markers closer than this on screen merge into one avatar stack.
 const CLUSTER_RADIUS = 38;
 const PIN_SIZE = 40;
+
+// States and territories that already have a place label, or whose name
+// would not fit at their size.
+const UNLABELLED_STATES = new Set([
+  "Andaman & Nicobar",
+  "Lakshadweep",
+  "Delhi",
+  "Chandigarh",
+]);
+const SMALL_STATE_KM2 = 3000;
+const LARGE_STATE_KM2 = 30000;
+// Names moved off their capital's label, still inside the state.
+const STATE_LABEL_AT: Record<string, [number, number]> = {
+  "Uttar Pradesh": [79.6, 27.6],
+  Assam: [93.5, 26.45],
+  Bihar: [86.3, 26.15],
+  Kerala: [76.95, 9.3],
+};
 
 // Study hubs and state capitals, labelled once the map is zoomed past the
 // country view.
@@ -158,10 +176,11 @@ export async function createStudyMapEngine(
   callbacks: StudyMapCallbacks,
   signal: AbortSignal,
 ): Promise<StudyMapEngine> {
-  const [L, outline, world] = await Promise.all([
+  const [L, outline, world, states] = await Promise.all([
     import("leaflet"),
     loadGeoJson("/exam-countdown/maps/india-outline.geojson"),
     loadGeoJson("/exam-countdown/maps/world-india-view.geojson"),
+    loadGeoJson("/exam-countdown/maps/india-states.geojson"),
   ]);
   // A cancelled mount must not claim the container before the next one does.
   signal.throwIfAborted();
@@ -198,8 +217,39 @@ export async function createStudyMapEngine(
     attribution:
       'India: <a href="https://github.com/datameet/maps/tree/master/Country">DataMeet</a> (CC0)',
   }).addTo(map);
+  // State borders are only the lines two states share, so the coast and the
+  // national boundary stay those of the country layer above.
+  L.geoJSON(states, {
+    interactive: false,
+    filter: (feature) => feature.geometry.type === "MultiLineString",
+    style: { className: "tk-state-border", weight: 0.75 },
+    attribution:
+      'States: <a href="https://github.com/datameet/maps/tree/master/States">DataMeet</a> (<a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 IN</a>)',
+  }).addTo(map);
   // Place names sit in their own pane beneath every avatar.
   map.createPane("tk-places").style.zIndex = "450";
+  for (const feature of (states as FeatureCollection).features) {
+    if (feature.geometry.type !== "Point") continue;
+    const name = String(feature.properties?.name ?? "");
+    const area = Number(feature.properties?.area ?? 0);
+    if (!name || area < SMALL_STATE_KM2 || UNLABELLED_STATES.has(name))
+      continue;
+    const [longitude, latitude] =
+      STATE_LABEL_AT[name] ?? feature.geometry.coordinates;
+    L.marker([latitude, longitude], {
+      interactive: false,
+      keyboard: false,
+      pane: "tk-places",
+      icon: L.divIcon({
+        html: element("span", "", name),
+        className:
+          area >= LARGE_STATE_KM2
+            ? "tk-map-state"
+            : "tk-map-state tk-map-state-small",
+        iconSize: [0, 0],
+      }),
+    }).addTo(map);
+  }
   for (const [label, latitude, longitude] of [
     ["Lakshadweep", 10.4, 72.1],
     ["Andaman & Nicobar", 10, 94.5],
@@ -279,11 +329,60 @@ export async function createStudyMapEngine(
     // Island labels collide far out; city labels only help once zoomed in.
     canvas.classList.toggle("tk-map-far", zoom < indiaZoom - 1.5);
     canvas.classList.toggle("tk-map-near", zoom >= indiaZoom + 0.75);
+    // Large states are named at the country view when the map is big enough
+    // to fit them; small ones once zoomed in.
+    canvas.classList.toggle(
+      "tk-map-states",
+      zoom >= Math.max(indiaZoom, 4.5) - 0.01,
+    );
+    canvas.classList.toggle(
+      "tk-map-states-all",
+      zoom >= Math.max(indiaZoom + 1.25, 5.25),
+    );
+    declutter();
     callbacks.onView({
       zoom,
       minZoom: map.getMinZoom(),
       maxZoom: map.getMaxZoom(),
     });
+  }
+
+  // City labels win; a state name that would touch a city label or an
+  // earlier state name is hidden at this zoom. Larger states come first.
+  function declutter() {
+    const near = canvas.classList.contains("tk-map-near");
+    const states = canvas.classList.contains("tk-map-states");
+    const all = canvas.classList.contains("tk-map-states-all");
+    const taken: DOMRect[] = near
+      ? [...canvas.querySelectorAll(".tk-map-city span")].map((node) =>
+          node.getBoundingClientRect(),
+        )
+      : [];
+    // Line boxes are taller than the letters; compare the letters.
+    const overlaps = (a: DOMRect) =>
+      taken.some(
+        (b) =>
+          a.left < b.right &&
+          b.left < a.right &&
+          a.top + 3 < b.bottom - 3 &&
+          b.top + 3 < a.bottom - 3,
+      );
+    const labels = [...canvas.querySelectorAll(".tk-map-state")].sort(
+      (a, b) =>
+        Number(a.classList.contains("tk-map-state-small")) -
+        Number(b.classList.contains("tk-map-state-small")),
+    );
+    for (const label of labels) {
+      const shown = label.classList.contains("tk-map-state-small")
+        ? all
+        : states;
+      const span = label.firstElementChild;
+      if (!shown || !span) continue;
+      const box = span.getBoundingClientRect();
+      const clash = overlaps(box);
+      label.classList.toggle("tk-label-hidden", clash);
+      if (!clash) taken.push(box);
+    }
   }
 
   function pin(entry: Placed) {

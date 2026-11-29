@@ -650,6 +650,11 @@ test("India map renders locally, fits the visible area and resets after zooming"
   await expect(page.locator(".leaflet-control-attribution")).toContainText(
     "DataMeet",
   );
+  // State borders are one local layer, credited on the map.
+  await expect(page.locator(".tk-state-border")).toHaveCount(1);
+  await expect(page.locator(".leaflet-control-attribution")).toContainText(
+    "States: DataMeet (CC BY 2.5 IN)",
+  );
   // India must sit inside the map.
   const assertFits = () =>
     expect(async () => {
