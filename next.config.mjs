@@ -180,7 +180,7 @@ const nextConfig = {
         ],
       },
       {
-        source: "/exam-countdown/maps/:file(india-outline|world-india-view).geojson",
+        source: "/exam-countdown/maps/:file(india-outline|india-states|world-india-view).geojson",
         headers: [
           {
             key: "Cache-Control",

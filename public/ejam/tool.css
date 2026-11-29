@@ -217,9 +217,6 @@
 :where(body:has([data-ejam-chrome=tool])) .my-0\.5 {
     margin-block: calc(var(--spacing) * 0.5);
 }
-:where(body:has([data-ejam-chrome=tool])) .my-6 {
-    margin-block: calc(var(--spacing) * 6);
-}
 :where(body:has([data-ejam-chrome=tool])) .my-auto {
     margin-block: auto;
 }
@@ -4264,9 +4261,6 @@
     }
     :where(body:has([data-ejam-chrome=tool])) .sm\:grid-cols-2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    :where(body:has([data-ejam-chrome=tool])) .sm\:grid-cols-3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     :where(body:has([data-ejam-chrome=tool])) .sm\:flex-col {
         flex-direction: column;

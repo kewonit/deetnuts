@@ -632,7 +632,7 @@ test("timer expiry and feature service-worker caches stay in the browser", async
   ).toBe(true);
 });
 
-test("India map renders locally, fits the viewport and resets after zooming", async ({
+test("India map renders locally, fits the visible area and resets after zooming", async ({
   page,
 }) => {
   const externalTiles: string[] = [];
@@ -650,6 +650,12 @@ test("India map renders locally, fits the viewport and resets after zooming", as
   await expect(page.locator(".leaflet-control-attribution")).toContainText(
     "DataMeet",
   );
+  // State borders are one local layer, credited on the map.
+  await expect(page.locator(".tk-state-border")).toHaveCount(1);
+  await expect(page.locator(".leaflet-control-attribution")).toContainText(
+    "States: DataMeet (CC BY 2.5 IN)",
+  );
+  // India must sit inside the map.
   const assertFits = () =>
     expect(async () => {
       const country = await outline.boundingBox();
@@ -667,11 +673,24 @@ test("India map renders locally, fits the viewport and resets after zooming", as
     }).toPass();
   await assertFits();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await page.getByRole("button", { name: "Show all of India" }).click();
+  await page.getByRole("button", { name: "Show India", exact: true }).click();
   await assertFits();
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".tk-map")).toHaveAttribute(
+    "data-layout",
+    "stacked",
+  );
   await assertFits();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(page.locator(".tk-map")).toHaveAttribute(
+    "data-layout",
+    "overlay",
+  );
   await assertFits();
   await page.getByRole("button", { name: "Fullscreen study map" }).click();
   await expect(page.locator(".tk-map:fullscreen")).toBeVisible();
@@ -690,22 +709,36 @@ test("study map keeps 12-15 examples across refreshes without counting them as s
   await page.clock.install({ time: new Date("2026-10-23T14:30:00Z") });
   await page.goto(`${path}/study-map`);
   await expect(page.locator(".tk-map")).toHaveAttribute("data-status", "Live");
-  const examples = page.locator(".leaflet-marker-icon .tk-avatar-demo");
-  await expect.poll(() => examples.count()).toBeGreaterThanOrEqual(12);
-  const count = await examples.count();
-  expect(count).toBeLessThanOrEqual(15);
+  // Every example is on the map, alone or in a group.
+  const singles = page.locator(".leaflet-marker-icon .tk-avatar-demo");
+  const placed = () =>
+    page.evaluate(
+      () =>
+        document.querySelectorAll(".leaflet-marker-icon .tk-avatar-demo")
+          .length +
+        [...document.querySelectorAll(".tk-cluster-icon")].reduce(
+          (sum, item) =>
+            sum + (item.getAttribute("aria-label")?.split(";").length ?? 0),
+          0,
+        ),
+    );
+  await expect.poll(placed).toBeGreaterThanOrEqual(12);
+  expect(await placed()).toBeLessThanOrEqual(15);
   await expect(
     page.locator(".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))"),
   ).toHaveCount(0);
-  await examples.evaluateAll((items) =>
-    items.forEach((item) => item.setAttribute("data-kept", "")),
-  );
+  await page
+    .locator(".leaflet-marker-icon:has(.tk-pin), .tk-cluster-icon")
+    .evaluateAll((items) =>
+      items.forEach((item) => item.setAttribute("data-kept", "")),
+    );
+  const kept = await page.locator("[data-kept]").count();
   const refreshed = page.waitForResponse((response) =>
     response.url().endsWith("get_active_study_sessions"),
   );
   await page.getByRole("button", { name: "Refresh study map" }).click();
   await refreshed;
-  await expect(page.locator(".tk-avatar-demo[data-kept]")).toHaveCount(count);
+  await expect(page.locator("[data-kept]")).toHaveCount(kept);
   await page
     .locator(".leaflet-marker-icon:has(.tk-avatar-demo)")
     .first()
@@ -713,46 +746,106 @@ test("study map keeps 12-15 examples across refreshes without counting them as s
   const popup = page.locator(".leaflet-popup-content");
   await expect(popup).toContainText(/Studying for \d+/);
   await expect(popup).not.toContainText("Example");
+  expect(await singles.count()).toBeGreaterThan(0);
 });
 
-test("study map connects, starts and ends through the existing RPC contract without HTML injection", async ({
+test("students in the same place group together and open as a list", async ({
+  page,
+}) => {
+  const student = (id: string, subject: string) => ({
+    id,
+    latitude: 25.2138,
+    longitude: 75.8648,
+    city: "Kota",
+    state: "Rajasthan",
+    avatar_seed: `${id}-avatar`,
+    exam_slug: "jee-main",
+    exam_name: "JEE Main",
+    subject,
+    started_at: new Date(Date.now() - 20 * 60_000).toISOString(),
+  });
+  await page.route(
+    "https://ivmobluuegkikmbwbfhe.supabase.co/rest/v1/rpc/get_active_study_sessions",
+    (route) =>
+      route.fulfill({
+        json: [student("kota-1", "Physics"), student("kota-2", "Chemistry")],
+      }),
+  );
+  await page.goto(`${path}/study-map`);
+  await expect(page.locator(".tk-map")).toHaveAttribute("data-status", "Live");
+  // Illustrative sessions can share the group; it zooms in until only the
+  // shared location is left, then lists everyone in it.
+  const group = page.locator(
+    '.tk-cluster-icon[aria-label*="Physics"][aria-label*="Chemistry"]',
+  );
+  const members = page.locator(".leaflet-popup-content .tk-popup-list li");
+  await expect(group).toHaveCount(1);
+  await expect(async () => {
+    if (!(await members.count())) await group.press("Enter");
+    await expect(members.first()).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 20_000 });
+  expect(await members.count()).toBeGreaterThanOrEqual(2);
+  const popup = page.locator(".leaflet-popup-content");
+  await expect(popup).toContainText("Physics");
+  await expect(popup).toContainText("Chemistry");
+});
+
+test("study map connects, starts, restores and ends through the existing RPC contract without HTML injection", async ({
   page,
 }) => {
   const calls = await mockMap(page);
   await page.goto(`${path}/study-map`);
   await expect(page.locator(".tk-map")).toHaveAttribute("data-status", "Live");
-  await page.getByLabel("COUNTDOWN", { exact: true }).selectOption("jee-main");
-  await page.getByLabel("Study subject").selectOption("Physics");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByLabel("Exam", { exact: true }).selectOption("jee-main");
+  await page.getByLabel("Subject", { exact: true }).selectOption("Physics");
+  await expect(page.locator(".tk-dock-countdown")).toContainText(
+    /\d+ days? left|Exam day|Under way/,
+  );
+  await page
+    .getByRole("button", { name: "Start studying", exact: true })
+    .click();
   await expect(
-    page.getByRole("button", { name: "End Session", exact: true }),
+    page.getByRole("button", { name: "End study session", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.locator(".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))"),
-  ).toHaveCount(1);
+  await expect(page.getByRole("timer")).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(page.locator(".tk-dock-title")).toHaveText("Physics");
+  const own = page.locator(
+    ".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))",
+  );
+  await expect(own).toHaveCount(1);
+  await expect(own.locator(".tk-pin-label")).toHaveText("You");
   const start = calls.find((call) =>
     call.path.endsWith("upsert_study_session"),
   );
   expect(start?.body?.p_exam_slug).toBe("jee-main");
   expect(start?.body?.p_subject).toBe("Physics");
   expect(start?.body?.p_latitude).not.toBe(19.076);
-  const marker = page.locator(
-    ".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))",
-  );
   if ((page.viewportSize()?.width ?? 0) < 640) {
     // Exercise Leaflet's keyboard popup interaction on touch-sized layouts.
-    await marker.press("Enter");
+    await own.press("Enter");
   } else {
-    await marker.click();
+    await own.click();
   }
   await expect(page.locator(".leaflet-popup-content")).toContainText(
     "<script>unsafe</script>",
   );
   expect(await page.locator(".leaflet-popup-content script").count()).toBe(0);
-  await page.getByRole("button", { name: "End Session", exact: true }).click();
+  // A reload returns to the session the server still shows.
+  await page.reload();
   await expect(
-    page.locator(".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))"),
-  ).toHaveCount(0);
+    page.getByRole("button", { name: "End study session", exact: true }),
+  ).toBeVisible();
+  await expect(own).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "End study session", exact: true })
+    .click();
+  await expect(own).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start studying", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("timekeeper-study-session")),
+  ).toBeNull();
   await page.getByRole("link", { name: "← Deetnuts", exact: true }).click();
   expect(calls.some((call) => call.path.endsWith("end_study_session"))).toBe(
     true,
@@ -787,29 +880,40 @@ test("real browser redirects inherit fragments in a single hop", async ({
   expect(redirects).toBe(1);
 });
 
-test("countdown surface is accessible in every theme", async ({ page }) => {
-  await page.goto(`${path}/exams/jee-main`);
-  await page
-    .getByRole("heading", { name: "Live Study Map", exact: true })
-    .scrollIntoViewIfNeeded();
-  await expect(page.locator(".tk-map-canvas")).toBeVisible();
-  for (const theme of ["Light", "Dark", "Ocean", "Valentine", "Cupcake"]) {
+for (const surface of ["exams/jee-main", "study-map"])
+  test(`${surface} is accessible in every theme`, async ({ page }) => {
+    await page.goto(`${path}/${surface}`);
     await page
-      .getByRole("button", { name: `${theme} theme`, exact: true })
-      .filter({ visible: true })
-      .click();
-    const result = await new AxeBuilder({ page })
-      .include(".timekeeper")
-      .withTags(["wcag2a", "wcag2aa"])
-      .analyze();
-    expect(
-      result.violations.map(({ id, nodes }) => ({
-        id,
-        nodes: nodes.map(({ target, failureSummary }) => ({
-          target,
-          failureSummary,
+      .getByRole("heading", { name: "Live Study Map" })
+      .first()
+      .scrollIntoViewIfNeeded();
+    await expect(page.locator(".tk-map-canvas")).toBeVisible();
+    await expect(page.locator(".tk-map")).toHaveAttribute(
+      "data-status",
+      "Live",
+    );
+    // The study-map page keeps its theme choices in the navigation drawer.
+    const menu = page.getByRole("button", {
+      name: "Open TimeKeeper navigation",
+    });
+    if (surface === "study-map" && (await menu.isVisible())) await menu.click();
+    for (const theme of ["Light", "Dark", "Ocean", "Valentine", "Cupcake"]) {
+      await page
+        .getByRole("button", { name: `${theme} theme`, exact: true })
+        .filter({ visible: true })
+        .click();
+      const result = await new AxeBuilder({ page })
+        .include(".timekeeper")
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze();
+      expect(
+        result.violations.map(({ id, nodes }) => ({
+          id,
+          nodes: nodes.map(({ target, failureSummary }) => ({
+            target,
+            failureSummary,
+          })),
         })),
-      })),
-    ).toEqual([]);
-  }
-});
+      ).toEqual([]);
+    }
+  });
