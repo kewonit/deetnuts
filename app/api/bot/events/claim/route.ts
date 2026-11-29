@@ -10,7 +10,7 @@ const claimSchema = z.object({
   platform: z.string().min(1),
   externalId: z.string().min(1),
   action: z.string().min(1),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function POST(request: NextRequest) {
