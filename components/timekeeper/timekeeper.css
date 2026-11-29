@@ -315,110 +315,6 @@
   background: var(--bg-primary);
   color: var(--text-primary);
 }
-.timekeeper .tk-map {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  /* Map controls stay beneath the sticky page header. */
-  isolation: isolate;
-  border: 1px dashed var(--border-primary);
-  border-radius: 0.75rem;
-  overflow: hidden;
-  --stm-bg: var(--bg-primary);
-  --stm-text: var(--text-primary);
-  --stm-card-bg: var(--bg-primary);
-  --stm-text-secondary: var(--text-secondary);
-  --stm-accent: #10b981;
-}
-.timekeeper .tk-map-canvas {
-  height: clamp(360px, 55vw, 520px);
-  flex: none;
-  width: 100%;
-  z-index: 0;
-  background:
-    radial-gradient(
-      circle at 52% 45%,
-      color-mix(in srgb, #10b981 10%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-        color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px,
-        transparent 1.5px
-      )
-      0 0 / 18px 18px,
-    var(--bg-secondary);
-}
-.timekeeper .tk-map-embedded .tk-map-canvas {
-  height: 400px;
-}
-.timekeeper .tk-world-country {
-  fill: color-mix(in srgb, var(--text-secondary) 14%, var(--bg-secondary));
-  fill-opacity: 1;
-  stroke: color-mix(in srgb, var(--text-secondary) 35%, transparent);
-  stroke-linejoin: round;
-}
-.timekeeper .tk-india-outline {
-  fill: color-mix(in srgb, #10b981 14%, var(--bg-primary));
-  fill-opacity: 1;
-  stroke: color-mix(in srgb, #10b981 55%, var(--text-secondary));
-  stroke-linejoin: round;
-  filter: drop-shadow(0 10px 24px color-mix(in srgb, #10b981 28%, transparent));
-}
-.timekeeper .tk-map-far .tk-map-place-label {
-  visibility: hidden;
-}
-.timekeeper .tk-map-place-label {
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
-  text-shadow: 0 1px 2px var(--bg-primary);
-}
-.timekeeper .tk-map-toolbar {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 10;
-}
-.timekeeper .tk-map-toolbar > * {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 0.6rem;
-  padding: 0.25rem;
-  box-shadow: 0 4px 14px #0002;
-}
-.timekeeper .tk-map .leaflet-bar {
-  border: 1px solid var(--border-primary);
-  border-radius: 0.6rem;
-  overflow: hidden;
-  box-shadow: 0 4px 14px #0002;
-}
-.timekeeper .tk-map .leaflet-bar a {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  border-bottom-color: var(--border-primary);
-}
-.timekeeper .tk-map .leaflet-bar a.leaflet-disabled {
-  color: var(--text-secondary);
-  opacity: 0.5;
-}
-.timekeeper .tk-map-join {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  background: var(--bg-primary);
-  border-top: 1px solid var(--border-primary);
-  padding: 1rem;
-  z-index: 10;
-}
-.timekeeper .tk-map-timer {
-  padding: 1rem;
-  background: var(--bg-primary);
-  border-top: 1px solid var(--border-primary);
-  z-index: 10;
-}
 .timekeeper .tk-segmented {
   display: inline-flex;
   flex-wrap: wrap;
@@ -487,101 +383,6 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.timekeeper .tk-avatar {
-  width: 40px;
-  height: 40px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 0 0 2.5px #10b981,
-    0 6px 14px #0003;
-}
-.timekeeper .leaflet-marker-icon:hover .tk-avatar,
-.timekeeper .leaflet-marker-icon:focus-visible .tk-avatar {
-  transform: scale(1.12);
-}
-.timekeeper .leaflet-marker-icon .tk-avatar {
-  animation: tk-marker-in 400ms ease-out;
-  transition:
-    opacity 300ms ease-in,
-    transform 300ms ease-in;
-}
-.timekeeper .leaflet-marker-icon .tk-avatar {
-  animation:
-    tk-marker-in 400ms ease-out,
-    tk-live-pulse 2.4s ease-out 400ms infinite;
-}
-.timekeeper .tk-marker-leaving .tk-avatar {
-  opacity: 0;
-  transform: scale(0.6);
-}
-@keyframes tk-marker-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-@keyframes tk-live-pulse {
-  0% {
-    box-shadow:
-      0 0 0 2.5px #10b981,
-      0 0 0 2.5px #10b98166,
-      0 6px 14px #0003;
-  }
-  70%,
-  100% {
-    box-shadow:
-      0 0 0 2.5px #10b981,
-      0 0 0 14px #10b98100,
-      0 6px 14px #0003;
-  }
-}
-.timekeeper .leaflet-popup-content-wrapper {
-  border-radius: 0.75rem;
-  box-shadow: 0 10px 28px #0003;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-.timekeeper .leaflet-popup-tip {
-  background: var(--bg-primary);
-}
-.timekeeper .tk-popup {
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-.timekeeper .tk-popup strong {
-  display: block;
-  font-size: 0.875rem;
-}
-.timekeeper .tk-popup p {
-  margin: 0.15rem 0 0;
-  color: var(--text-secondary);
-}
-.timekeeper .tk-popup .tk-popup-time {
-  margin-top: 0.4rem;
-  color: #10b981;
-  font-weight: 500;
-}
-.timekeeper .tk-map .leaflet-control-attribution {
-  font-size: 9px;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-}
-.timekeeper .tk-map .leaflet-control-attribution a {
-  color: inherit;
-  text-decoration: underline;
-}
-.timekeeper .tk-map:fullscreen {
-  border: 0;
-  border-radius: 0;
-  width: 100vw;
-  height: 100dvh;
-}
-.timekeeper .tk-map:fullscreen .tk-map-canvas {
-  flex: 1;
-  min-height: 0;
-}
 @media (min-width: 1024px) {
   .timekeeper .tk-sidebar {
     transform: translateX(0);
@@ -606,19 +407,6 @@
   .timekeeper .tk-dialog .tk-countdown-number {
     font-size: 3rem;
   }
-  .timekeeper .tk-map-toolbar {
-    top: 0.5rem;
-    right: 0.5rem;
-  }
-  .timekeeper .tk-map-join {
-    gap: 0.5rem;
-    padding: 0.75rem;
-    font-size: 0.75rem;
-  }
-  .timekeeper .tk-map-toolbar .tk-button {
-    min-height: 32px;
-    padding: 0.25rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .timekeeper *,
@@ -630,9 +418,926 @@
   }
 }
 
-.timekeeper .tk-map-about summary {
+/* Live study map. The page lays the list and dock over the map once the
+   stage is wide ("overlay"); narrow stages and the exam-page embed stack
+   them below it so controls never cover the geography on phones. */
+.timekeeper .tk-map {
+  --tk-live: var(--success);
+  --tk-you: var(--accent-primary);
+  --tk-glass: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+  --tk-float-shadow:
+    0 1px 2px color-mix(in srgb, var(--text-primary) 8%, transparent),
+    0 14px 34px -10px color-mix(in srgb, var(--text-primary) 28%, transparent);
+  container: tk-map / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Map controls stay beneath the sticky page header. */
+  isolation: isolate;
+  border: 1px dashed var(--border-primary);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+.timekeeper .tk-map-viewport {
+  position: relative;
+  flex: none;
+}
+.timekeeper .tk-map-canvas {
+  height: clamp(380px, 100vw, 540px);
+  width: 100%;
+  z-index: 0;
+  background:
+    radial-gradient(
+      circle at 55% 45%,
+      color-mix(in srgb, var(--tk-live) 11%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+        color-mix(in srgb, var(--text-secondary) 22%, transparent) 1px,
+        transparent 1.5px
+      )
+      0 0 / 18px 18px,
+    var(--bg-secondary);
+}
+.timekeeper .tk-map-embedded .tk-map-canvas {
+  height: 400px;
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-map-canvas {
+  height: clamp(580px, 78vh, 820px);
+}
+.timekeeper .tk-map-failed {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+/* Geography */
+.timekeeper .tk-world-country {
+  fill: color-mix(in srgb, var(--text-secondary) 14%, var(--bg-secondary));
+  fill-opacity: 1;
+  stroke: color-mix(in srgb, var(--text-secondary) 35%, transparent);
+  stroke-linejoin: round;
+}
+.timekeeper .tk-india-outline {
+  fill: color-mix(in srgb, var(--tk-live) 14%, var(--bg-primary));
+  fill-opacity: 1;
+  stroke: color-mix(in srgb, var(--tk-live) 55%, var(--text-secondary));
+  stroke-linejoin: round;
+  filter: drop-shadow(
+    0 10px 24px color-mix(in srgb, var(--tk-live) 28%, transparent)
+  );
+}
+.timekeeper .tk-map-place-label {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--bg-primary);
+}
+.timekeeper .tk-map-far .tk-map-place-label {
+  visibility: hidden;
+}
+.timekeeper .tk-map-city {
+  pointer-events: none;
+}
+.timekeeper .tk-map-city::before,
+.timekeeper .tk-map-city span {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.timekeeper .tk-map-city::before {
+  content: "";
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.timekeeper .tk-map-city span {
+  left: 7px;
+  top: -8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  text-shadow:
+    0 0 3px var(--bg-primary),
+    0 0 3px var(--bg-primary);
+}
+.timekeeper .tk-map-near .tk-map-city::before,
+.timekeeper .tk-map-near .tk-map-city span {
+  opacity: 0.9;
+}
+
+/* Floating controls */
+.timekeeper .tk-map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: var(--tk-glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.75rem;
+  box-shadow: var(--tk-float-shadow);
+}
+.timekeeper .tk-map-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  transition: background-color 120ms ease-out;
+}
+.timekeeper .tk-map-controls button:hover:not(:disabled),
+.timekeeper .tk-map-controls button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+.timekeeper .tk-map-controls button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.timekeeper .tk-map-controls-gap {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--border-primary);
+}
+@media (pointer: coarse) {
+  .timekeeper .tk-map-controls button {
+    width: 36px;
+    height: 36px;
+  }
+}
+.timekeeper .tk-map-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+.timekeeper .tk-map-status .tk-status {
+  box-shadow: var(--tk-float-shadow);
+}
+.timekeeper .tk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.timekeeper .tk-status-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.timekeeper .tk-status[data-state="Live"] .tk-status-dot {
+  background: var(--tk-live);
+}
+.timekeeper .tk-status[data-state="Live"] .tk-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tk-live);
+  animation: tk-ring 2s ease-out infinite;
+}
+.timekeeper .tk-status[data-state="Reconnecting…"] .tk-status-dot {
+  background: var(--warning);
+}
+.timekeeper .tk-status[data-state="Unavailable"] .tk-status-dot {
+  background: var(--error);
+}
+
+/* Markers */
+.timekeeper .tk-pin-icon,
+.timekeeper .tk-cluster-icon {
+  outline: none;
+}
+.timekeeper .tk-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transition:
+    transform 160ms ease-out,
+    opacity 200ms ease-out,
+    filter 200ms ease-out;
+}
+.timekeeper .tk-pin::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 2px solid var(--tk-live);
+  animation: tk-ring 2.6s ease-out 400ms infinite;
+  pointer-events: none;
+}
+.timekeeper .leaflet-marker-icon:nth-child(3n) .tk-pin::before {
+  animation-delay: 1.2s;
+}
+.timekeeper .leaflet-marker-icon:nth-child(3n + 1) .tk-pin::before {
+  animation-delay: 2s;
+}
+.timekeeper .tk-avatar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--tk-live),
+    0 6px 14px #0003;
+  animation: tk-marker-in 400ms ease-out;
+  transition:
+    width 200ms ease-out,
+    height 200ms ease-out;
+}
+.timekeeper .tk-map-near .tk-avatar {
+  width: 40px;
+  height: 40px;
+}
+.timekeeper .leaflet-marker-icon:hover .tk-pin,
+.timekeeper .tk-pin.tk-pin-active {
+  transform: scale(1.14);
+}
+.timekeeper .leaflet-marker-icon:focus-visible .tk-pin,
+.timekeeper .leaflet-marker-icon:focus-visible .tk-cluster {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.timekeeper .tk-pin.tk-pin-active .tk-avatar {
+  box-shadow:
+    0 0 0 3px var(--text-primary),
+    0 8px 18px #0004;
+}
+.timekeeper .tk-pin-you::before {
+  border-color: var(--tk-you);
+}
+.timekeeper .tk-pin-you .tk-avatar {
+  box-shadow:
+    0 0 0 3px var(--tk-you),
+    0 8px 18px #0004;
+}
+.timekeeper .tk-pin-label {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px #0003;
+}
+.timekeeper .tk-pin-dim,
+.timekeeper .tk-cluster.tk-pin-dim {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.timekeeper .tk-pin-dim::before {
+  animation: none;
+  opacity: 0;
+}
+.timekeeper .tk-pin-leaving {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.timekeeper .tk-cluster {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-primary);
+  box-shadow:
+    0 0 0 2px var(--tk-live),
+    0 8px 18px #0003;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms ease-out,
+    opacity 200ms ease-out,
+    filter 200ms ease-out;
+  animation: tk-fade-in 300ms ease-out;
+}
+.timekeeper .leaflet-marker-icon:hover .tk-cluster,
+.timekeeper .tk-cluster.tk-pin-active {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+.timekeeper .tk-cluster-stack {
+  display: flex;
+}
+.timekeeper .tk-stack-avatar {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--bg-primary);
+  border-radius: 50%;
+  background: #fff;
+}
+.timekeeper .tk-stack-avatar + .tk-stack-avatar {
+  margin-left: -12px;
+}
+.timekeeper .tk-cluster-more {
+  padding: 0 0.5rem 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+@keyframes tk-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes tk-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tk-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Popups */
+.timekeeper .tk-popup-shell .leaflet-popup-content-wrapper {
+  padding: 0;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.875rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: var(--tk-float-shadow);
+}
+.timekeeper .tk-popup-shell .leaflet-popup-content {
+  margin: 0.8rem 2rem 0.8rem 0.875rem;
+  font: inherit;
+  line-height: 1.4;
+}
+.timekeeper .tk-popup-shell .leaflet-popup-tip {
+  background: var(--bg-primary);
+  box-shadow: none;
+}
+.timekeeper .tk-popup-shell a.leaflet-popup-close-button {
+  top: 6px;
+  right: 6px;
+  color: var(--text-secondary);
+}
+.timekeeper .tk-popup {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.8125rem;
+}
+.timekeeper .tk-popup-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tk-live);
+}
+.timekeeper .tk-popup-text {
+  min-width: 0;
+}
+.timekeeper .tk-popup-text strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.timekeeper .tk-popup-text p {
+  margin: 0.1rem 0 0;
+  color: var(--text-secondary);
+}
+.timekeeper .tk-popup-text .tk-popup-time {
+  margin-top: 0.4rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.timekeeper .tk-popup-time::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--tk-live);
+  vertical-align: 0.05em;
+}
+.timekeeper .tk-popup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.timekeeper .tk-map .leaflet-control-attribution {
+  font-size: 9px;
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  color: var(--text-secondary);
+  border-top-left-radius: 0.375rem;
+}
+.timekeeper .tk-map .leaflet-control-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Studying now */
+.timekeeper .tk-people {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.timekeeper .tk-people-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 0.9rem 0.6rem;
+}
+.timekeeper .tk-people-title {
+  font-family: "TimeKeeper Playfair", serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+.timekeeper .tk-chips {
+  display: flex;
+  flex: none;
+  gap: 0.375rem;
+  padding: 0 0.9rem 0.7rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.timekeeper .tk-chip {
+  flex: none;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.timekeeper .tk-chip:hover {
+  color: var(--text-primary);
+}
+.timekeeper .tk-chip[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-weight: 600;
+}
+.timekeeper .tk-people-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.6rem;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--border-secondary);
+}
+.timekeeper .tk-people-list li {
+  animation: tk-row-in 260ms ease-out;
+}
+@keyframes tk-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.timekeeper .tk-person {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.65rem;
+  text-align: left;
+  transition: background-color 120ms ease-out;
+}
+.timekeeper .tk-person:hover,
+.timekeeper .tk-person[data-active] {
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+.timekeeper .tk-person-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tk-live);
+}
+.timekeeper .tk-person[data-own] .tk-person-avatar {
+  box-shadow: 0 0 0 2.5px var(--tk-you);
+}
+.timekeeper .tk-person-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.timekeeper .tk-person-name,
+.timekeeper .tk-person-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timekeeper .tk-person-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.timekeeper .tk-person-detail,
+.timekeeper .tk-person-time {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.timekeeper .tk-person-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.timekeeper .tk-people-empty {
+  padding: 0.9rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* Dock */
+.timekeeper .tk-dock {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem;
+}
+.timekeeper .tk-dock-fields {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  min-width: 0;
+}
+.timekeeper .tk-dock-field,
+.timekeeper .tk-dock-countdown {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.65rem;
+}
+.timekeeper .tk-dock-field {
+  flex: 1 1 0;
   cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.timekeeper .tk-dock-field:hover,
+.timekeeper .tk-dock-field:focus-within {
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+.timekeeper .tk-dock-field:focus-within {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+.timekeeper .tk-dock-field + .tk-dock-field::before,
+.timekeeper .tk-dock-field + .tk-dock-countdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  border-left: 1px solid var(--border-primary);
+}
+.timekeeper .tk-dock-field::after {
+  content: "";
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.85rem;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.timekeeper .tk-dock-field > label,
+.timekeeper .tk-dock-countdown span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.timekeeper .tk-dock-field select {
+  appearance: none;
+  width: 100%;
+  padding: 0 1.1rem 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.timekeeper .tk-dock-field select:focus-visible {
+  outline: none;
+}
+.timekeeper .tk-dock-field select option,
+.timekeeper .tk-dock-field select optgroup {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.timekeeper .tk-dock-countdown {
+  flex: none;
+}
+.timekeeper .tk-dock-countdown strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timekeeper .tk-dock-start,
+.timekeeper .tk-dock-end {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+.timekeeper .tk-dock-start {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+.timekeeper .tk-dock-start:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.timekeeper .tk-dock-start:active:not(:disabled),
+.timekeeper .tk-dock-end:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.timekeeper .tk-dock[data-phase="idle"] .tk-dock-start:disabled {
+  cursor: not-allowed;
+}
+.timekeeper .tk-dock-end {
+  border: 1px solid var(--border-primary);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.timekeeper .tk-dock-end:hover:not(:disabled) {
+  background: var(--bg-secondary);
+}
+.timekeeper .tk-dock[data-phase="studying"] {
+  gap: 0.9rem;
+  padding: 0.45rem 0.45rem 0.45rem 0.6rem;
+}
+.timekeeper .tk-dock-avatar {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.timekeeper .tk-dock-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2.5px var(--tk-you);
+}
+.timekeeper .tk-dock-avatar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tk-you);
+  animation: tk-ring 2.4s ease-out infinite;
+}
+.timekeeper .tk-dock-now {
+  flex: 1;
+  min-width: 0;
+}
+.timekeeper .tk-dock-title,
+.timekeeper .tk-dock-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timekeeper .tk-dock-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.timekeeper .tk-dock-meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.timekeeper .tk-dock-timer {
+  flex: none;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.timekeeper .tk-dock-message {
+  padding: 0.35rem 0.8rem 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Stacked: map, dock, then a swipeable strip of people. */
+.timekeeper .tk-map[data-layout="stacked"] .tk-dock-wrap {
+  order: 1;
+  padding: 0.5rem;
+  border-top: 1px solid var(--border-primary);
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-map-panel {
+  order: 2;
+  padding-bottom: 0.75rem;
+  border-top: 1px solid var(--border-primary);
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-people-head {
+  padding: 0.75rem 0.75rem 0.5rem;
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-chips {
+  padding: 0 0.75rem 0.6rem;
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-people-list {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-top: 0;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.75rem;
+  scrollbar-width: none;
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-people-list li {
+  flex: 0 0 auto;
+  width: min(250px, 74%);
+  scroll-snap-align: start;
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-person {
+  height: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--border-primary);
+}
+.timekeeper .tk-map[data-layout="stacked"] .tk-people-empty {
+  padding: 0 0.75rem;
+}
+@container tk-map (max-width: 600px) {
+  .timekeeper .tk-dock:not([data-phase="studying"]) {
+    flex-wrap: wrap;
+  }
+  .timekeeper .tk-dock:not([data-phase="studying"]) .tk-dock-fields {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .timekeeper .tk-dock-field {
+    flex-basis: 40%;
+  }
+  .timekeeper .tk-dock-countdown {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .timekeeper .tk-dock-field + .tk-dock-countdown::before {
+    display: none;
+  }
+  .timekeeper .tk-dock-start {
+    width: 100%;
+  }
+  .timekeeper .tk-dock[data-phase="studying"] {
+    gap: 0.65rem;
+  }
+}
+
+/* Overlay: a floating list on the left and a floating dock below. */
+.timekeeper .tk-map[data-layout="overlay"] .tk-map-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-height: calc(100% - 24px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  overflow: hidden;
+  background: var(--tk-glass);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--border-primary);
+  border-radius: 0.9rem;
+  box-shadow: var(--tk-float-shadow);
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-people {
+  flex: 0 1 auto;
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-people-list {
+  flex: 0 1 auto;
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock-wrap {
+  position: absolute;
+  left: 348px;
+  right: 72px;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock,
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock-message {
+  pointer-events: auto;
+  background: var(--tk-glass);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--tk-float-shadow);
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock {
+  width: min(100%, 760px);
+  border-radius: 1rem;
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock[data-phase="studying"] {
+  width: min(100%, 520px);
+}
+.timekeeper .tk-map[data-layout="overlay"] .tk-dock-message {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* Fullscreen fills the screen with whichever layout fits. */
+.timekeeper .tk-map:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+.timekeeper .tk-map:fullscreen .tk-map-viewport {
+  flex: 1;
+  min-height: 0;
+}
+.timekeeper .tk-map:fullscreen .tk-map-canvas {
+  height: 100%;
+}
+
+.timekeeper .tk-map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.timekeeper .tk-map-about summary {
   width: fit-content;
+  cursor: pointer;
 }
 .timekeeper .tk-map-about p {
   margin-top: 0.25rem;

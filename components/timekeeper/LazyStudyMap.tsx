@@ -32,7 +32,7 @@ export default function LazyStudyMap({
     return () => observer.disconnect();
   }, [eager]);
   return (
-    <div ref={container} style={{ minHeight: eager ? 500 : 400 }}>
+    <div ref={container} style={{ minHeight: eager ? 600 : 400 }}>
       {visible ? (
         <StudyMap examSlug={examSlug} />
       ) : (
