@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@duckdb/node-api": "^1.5.2-r.1",
+    "@duckdb/node-api": "^2.0.0-r.1",
     "@ejam/data": "workspace:*",
     "zod": "^4.4.2"
   },
