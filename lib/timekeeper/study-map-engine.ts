@@ -43,15 +43,11 @@ export interface MapView {
 }
 
 export interface StudyMapCallbacks {
-  onHover(ids: string[]): void;
-  onSelect(id: string | null): void;
   onView(view: MapView): void;
 }
 
 export interface StudyMapEngine {
   setSessions(sessions: StudySession[], ownId: string | null): void;
-  setFilter(examSlug: string): void;
-  setHighlight(ids: string[]): void;
   setPadding(
     topLeft: [number, number],
     bottomRight: [number, number],
@@ -248,8 +244,6 @@ export async function createStudyMapEngine(
   let clusters = new Map<string, Cluster>();
   let clusterOf = new Map<string, string>();
   let ownId: string | null = null;
-  let filter = "";
-  let highlight = new Set<string>();
   let showingWorld = false;
   let indiaZoom = 0;
   let destroyed = false;
@@ -296,38 +290,6 @@ export async function createStudyMapEngine(
     return entry.marker.getElement()?.firstElementChild ?? null;
   }
 
-  function dimmed(session: StudySession, own: boolean) {
-    return Boolean(filter) && !own && session.exam_slug !== filter;
-  }
-
-  function paintPin(entry: Placed) {
-    const node = pin(entry);
-    if (!node) return;
-    node.classList.toggle("tk-pin-dim", dimmed(entry.session, entry.own));
-    node.classList.toggle("tk-pin-active", highlight.has(entry.session.id));
-  }
-
-  function paintCluster(cluster: Cluster) {
-    const node = cluster.marker.getElement()?.firstElementChild;
-    if (!node) return;
-    node.classList.toggle(
-      "tk-pin-dim",
-      cluster.ids.every((id) => {
-        const entry = placed.get(id);
-        return !entry || dimmed(entry.session, entry.own);
-      }),
-    );
-    node.classList.toggle(
-      "tk-pin-active",
-      cluster.ids.some((id) => highlight.has(id)),
-    );
-  }
-
-  function paint() {
-    placed.forEach(paintPin);
-    clusters.forEach(paintCluster);
-  }
-
   function createMarker(session: StudySession, own: boolean): Placed {
     const node = element("div", own ? "tk-pin tk-pin-you" : "tk-pin");
     node.append(
@@ -363,12 +325,14 @@ export async function createStudyMapEngine(
       entry.marker
         .getElement()
         ?.setAttribute("aria-label", describeSession(entry.session, entry.own));
-      paintPin(entry);
     });
-    entry.marker.on("mouseover", () => callbacks.onHover([entry.session.id]));
-    entry.marker.on("mouseout", () => callbacks.onHover([]));
-    entry.marker.on("popupopen", () => callbacks.onSelect(entry.session.id));
-    entry.marker.on("popupclose", () => callbacks.onSelect(null));
+    // The student whose card is open stays raised.
+    entry.marker.on("popupopen", () =>
+      pin(entry)?.classList.add("tk-pin-active"),
+    );
+    entry.marker.on("popupclose", () =>
+      pin(entry)?.classList.remove("tk-pin-active"),
+    );
     return entry;
   }
 
@@ -436,10 +400,7 @@ export async function createStudyMapEngine(
           "aria-label",
           `Group: ${sessions.map((session) => describeSession(session)).join("; ")}`,
         );
-      paintCluster(cluster);
     });
-    marker.on("mouseover", () => callbacks.onHover(ids));
-    marker.on("mouseout", () => callbacks.onHover([]));
     const expand = () => {
       const max = map.getMaxZoom();
       const zoom = map.getZoom();
@@ -532,7 +493,6 @@ export async function createStudyMapEngine(
     clusterOf = nextOf;
     for (const entry of placed.values())
       if (entry.own && !layer.hasLayer(entry.marker)) entry.marker.addTo(layer);
-    paint();
   }
 
   // The visible area excludes the floating panel and dock, so centre there.
@@ -591,14 +551,6 @@ export async function createStudyMapEngine(
         placed.set(session.id, createMarker(session, own));
       }
       recluster();
-    },
-    setFilter(examSlug) {
-      filter = examSlug;
-      paint();
-    },
-    setHighlight(ids) {
-      highlight = new Set(ids);
-      paint();
     },
     setPadding(topLeft, bottomRight, refit) {
       panTopLeft.splice(0, 2, ...topLeft);

@@ -24,20 +24,18 @@ import {
 import {
   useStudyHeartbeat,
   useStudySessions,
-  type StudySession,
 } from "@/lib/timekeeper/use-study-sessions";
 import StudyMapDock, {
   studyClock,
   type OwnSession,
   type StudyPhase,
 } from "./StudyMapDock";
-import StudyMapList from "./StudyMapList";
 import { useNow } from "./useNow";
 import "leaflet/dist/leaflet.css";
 
 const SESSION_KEY = "timekeeper-study-session";
 const PREFERENCES_KEY = "timekeeper-study-preferences";
-// The page's list floats over the map once the stage is this wide.
+// The dock floats over the map once the stage is this wide.
 const OVERLAY_WIDTH = 900;
 
 function readJson(key: string): unknown {
@@ -76,20 +74,10 @@ function savedSession(): OwnSession | null {
   };
 }
 
-// Own session first, then whoever joined most recently.
-function ordered(sessions: StudySession[], ownId: string | null) {
-  return [...sessions].sort(
-    (a, b) =>
-      Number(b.id === ownId) - Number(a.id === ownId) ||
-      Date.parse(b.started_at) - Date.parse(a.started_at),
-  );
-}
-
 export default function StudyMap({ examSlug }: { examSlug?: string }) {
   const embedded = Boolean(examSlug);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const engine = useRef<StudyMapEngine | null>(null);
   const pendingFocus = useRef<string | null>(null);
@@ -100,9 +88,6 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
   const [layout, setLayout] = useState<"overlay" | "stacked">("stacked");
   const [fullscreen, setFullscreen] = useState(false);
   const [view, setView] = useState<MapView | null>(null);
-  const [filter, setFilter] = useState("");
-  const [hovered, setHovered] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
   const [selection, setSelection] = useState(examSlug ?? "");
   const [sessionName, setSessionName] = useState("");
   const [subject, setSubject] = useState("");
@@ -129,12 +114,8 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
     [demoSlot, examSlug],
   );
   const everyone = useMemo(
-    () => ordered([...sessions, ...demonstrations], ownId),
-    [sessions, demonstrations, ownId],
-  );
-  const active = useMemo(
-    () => new Set(selected ? [...hovered, selected] : hovered),
-    [hovered, selected],
+    () => [...sessions, ...demonstrations],
+    [sessions, demonstrations],
   );
 
   // Remembered choices are a convenience for the next visit.
@@ -158,11 +139,7 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
     const controller = new AbortController();
     let created: StudyMapEngine | null = null;
     if (!canvas.current) return;
-    createStudyMapEngine(
-      canvas.current,
-      { onHover: setHovered, onSelect: setSelected, onView: setView },
-      controller.signal,
-    )
+    createStudyMapEngine(canvas.current, { onView: setView }, controller.signal)
       .then((instance) => {
         created = instance;
         engine.current = instance;
@@ -188,15 +165,7 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
     }
   }, [engineReady, everyone, ownId]);
 
-  useEffect(() => {
-    if (engineReady) engine.current?.setFilter(filter);
-  }, [engineReady, filter]);
-
-  useEffect(() => {
-    if (engineReady) engine.current?.setHighlight([...active]);
-  }, [engineReady, active]);
-
-  // The list floats over the map only on the full page with room for it.
+  // The dock floats over the map only on the full page with room for it.
   useEffect(() => {
     const node = stage.current;
     if (!node) return;
@@ -210,23 +179,21 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
     return () => observer.disconnect();
   }, [embedded]);
 
-  // Keep India centred in the part of the map that panels leave visible.
+  // Keep India centred in the part of the map the dock leaves visible.
   useEffect(() => {
     if (!engineReady) return;
     const update = (refit: boolean) => {
-      const list = panel.current;
       const controls = dock.current;
-      if (layout === "overlay" && list && controls)
+      if (layout === "overlay" && controls)
         engine.current?.setPadding(
-          [list.offsetLeft + list.offsetWidth + 16, 24],
-          [72, controls.offsetHeight + 32],
+          [64, 24],
+          [64, controls.offsetHeight + 32],
           refit,
         );
       else engine.current?.setPadding([20, 20], [64, 20], refit);
     };
     update(true);
     const observer = new ResizeObserver(() => update(false));
-    if (panel.current) observer.observe(panel.current);
     if (dock.current) observer.observe(dock.current);
     return () => observer.disconnect();
   }, [engineReady, layout]);
@@ -377,17 +344,6 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
     }
   }
 
-  function focusSession(id: string) {
-    engine.current?.focus(id);
-    if (layout === "stacked")
-      canvas.current?.scrollIntoView({
-        block: "nearest",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
-  }
-
   async function toggleFullscreen() {
     try {
       if (document.fullscreenElement === stage.current)
@@ -432,9 +388,7 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
           {mapFailed && (
             <p className="tk-map-failed">The map could not load.</p>
           )}
-          {(embedded || layout === "stacked") && (
-            <div className="tk-map-status">{statusPill}</div>
-          )}
+          <div className="tk-map-status">{statusPill}</div>
           <div className="tk-map-controls" role="group" aria-label="Map">
             <button
               type="button"
@@ -482,21 +436,6 @@ export default function StudyMap({ examSlug }: { examSlug?: string }) {
             </button>
           </div>
         </div>
-        {!embedded && (
-          <div ref={panel} className="tk-map-panel">
-            <StudyMapList
-              sessions={everyone}
-              ownId={ownId}
-              filter={filter}
-              onFilter={setFilter}
-              active={active}
-              onHover={setHovered}
-              onFocus={focusSession}
-              now={now}
-              status={layout === "overlay" ? statusPill : null}
-            />
-          </div>
-        )}
         <StudyMapDock
           ref={dock}
           embedded={embedded}

@@ -650,7 +650,7 @@ test("India map renders locally, fits the visible area and resets after zooming"
   await expect(page.locator(".leaflet-control-attribution")).toContainText(
     "DataMeet",
   );
-  // India must sit inside the map and clear of the floating list.
+  // India must sit inside the map.
   const assertFits = () =>
     expect(async () => {
       const country = await outline.boundingBox();
@@ -665,11 +665,6 @@ test("India map renders locally, fits the visible area and resets after zooming"
       expect(country!.y + country!.height).toBeLessThanOrEqual(
         viewport!.y + viewport!.height,
       );
-      const layout = await page.locator(".tk-map").getAttribute("data-layout");
-      if (layout === "overlay") {
-        const panel = await page.locator(".tk-map-panel").boundingBox();
-        expect(country!.x).toBeGreaterThanOrEqual(panel!.x + panel!.width);
-      }
     }).toPass();
   await assertFits();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
@@ -709,30 +704,26 @@ test("study map keeps 12-15 examples across refreshes without counting them as s
   await page.clock.install({ time: new Date("2026-10-23T14:30:00Z") });
   await page.goto(`${path}/study-map`);
   await expect(page.locator(".tk-map")).toHaveAttribute("data-status", "Live");
-  const rows = page.locator(".tk-person");
-  await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(12);
-  const count = await rows.count();
-  expect(count).toBeLessThanOrEqual(15);
   // Every example is on the map, alone or in a group.
-  const grouped = await page
-    .locator(".tk-cluster-icon")
-    .evaluateAll((items) =>
-      items.reduce(
-        (sum, item) =>
-          sum + (item.getAttribute("aria-label")?.split(";").length ?? 0),
-        0,
-      ),
+  const singles = page.locator(".leaflet-marker-icon .tk-avatar-demo");
+  const placed = () =>
+    page.evaluate(
+      () =>
+        document.querySelectorAll(".leaflet-marker-icon .tk-avatar-demo")
+          .length +
+        [...document.querySelectorAll(".tk-cluster-icon")].reduce(
+          (sum, item) =>
+            sum + (item.getAttribute("aria-label")?.split(";").length ?? 0),
+          0,
+        ),
     );
-  expect(
-    (await page.locator(".leaflet-marker-icon .tk-avatar-demo").count()) +
-      grouped,
-  ).toBe(count);
+  await expect.poll(placed).toBeGreaterThanOrEqual(12);
+  expect(await placed()).toBeLessThanOrEqual(15);
   await expect(
     page.locator(".leaflet-marker-icon:has(.tk-avatar:not(.tk-avatar-demo))"),
   ).toHaveCount(0);
-  await expect(page.locator(".tk-person[data-own]")).toHaveCount(0);
   await page
-    .locator(".tk-person, .leaflet-marker-icon:has(.tk-pin)")
+    .locator(".leaflet-marker-icon:has(.tk-pin), .tk-cluster-icon")
     .evaluateAll((items) =>
       items.forEach((item) => item.setAttribute("data-kept", "")),
     );
@@ -743,28 +734,14 @@ test("study map keeps 12-15 examples across refreshes without counting them as s
   await page.getByRole("button", { name: "Refresh study map" }).click();
   await refreshed;
   await expect(page.locator("[data-kept]")).toHaveCount(kept);
-  // A row opens the matching card on the map.
-  const first = rows.first();
-  const exam = await first.locator(".tk-person-name").textContent();
-  await first.click();
+  await page
+    .locator(".leaflet-marker-icon:has(.tk-avatar-demo)")
+    .first()
+    .press("Enter");
   const popup = page.locator(".leaflet-popup-content");
-  await expect(popup).toContainText(exam!);
   await expect(popup).toContainText(/Studying for \d+/);
   await expect(popup).not.toContainText("Example");
-  // An exam filter keeps that exam's rows and dims everyone else.
-  const chip = page
-    .getByRole("group", { name: "Filter by exam" })
-    .getByRole("button")
-    .nth(1);
-  const chosen = (await chip.textContent())!;
-  await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
-  for (const name of await page.locator(".tk-person-name").allTextContents())
-    expect(name).toBe(chosen);
-  if ((await rows.count()) < count)
-    await expect(page.locator(".tk-pin-dim").first()).toBeAttached();
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(rows).toHaveCount(count);
+  expect(await singles.count()).toBeGreaterThan(0);
 });
 
 test("students in the same place group together and open as a list", async ({
@@ -832,7 +809,6 @@ test("study map connects, starts, restores and ends through the existing RPC con
   );
   await expect(own).toHaveCount(1);
   await expect(own.locator(".tk-pin-label")).toHaveText("You");
-  await expect(page.locator(".tk-person[data-own]")).toContainText("You");
   const start = calls.find((call) =>
     call.path.endsWith("upsert_study_session"),
   );

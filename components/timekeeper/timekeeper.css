@@ -418,9 +418,9 @@
   }
 }
 
-/* Live study map. The page lays the list and dock over the map once the
-   stage is wide ("overlay"); narrow stages and the exam-page embed stack
-   them below it so controls never cover the geography on phones. */
+/* Live study map. On a wide page the dock floats over the map ("overlay");
+   narrow stages and the exam-page embed stack it below the map so controls
+   never cover the geography on phones. */
 .timekeeper .tk-map {
   --tk-live: var(--success);
   --tk-you: var(--accent-primary);
@@ -716,15 +716,6 @@
   line-height: 1.5;
   box-shadow: 0 2px 6px #0003;
 }
-.timekeeper .tk-pin-dim,
-.timekeeper .tk-cluster.tk-pin-dim {
-  opacity: 0.3;
-  filter: grayscale(1);
-}
-.timekeeper .tk-pin-dim::before {
-  animation: none;
-  opacity: 0;
-}
 .timekeeper .tk-pin-leaving {
   opacity: 0;
   transform: scale(0.6);
@@ -877,130 +868,6 @@
 .timekeeper .tk-map .leaflet-control-attribution a {
   color: inherit;
   text-decoration: underline;
-}
-
-/* Studying now */
-.timekeeper .tk-people {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-.timekeeper .tk-people-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.9rem 0.9rem 0.6rem;
-}
-.timekeeper .tk-people-title {
-  font-family: "TimeKeeper Playfair", serif;
-  font-style: italic;
-  font-size: 1.125rem;
-  font-weight: 400;
-}
-.timekeeper .tk-chips {
-  display: flex;
-  flex: none;
-  gap: 0.375rem;
-  padding: 0 0.9rem 0.7rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-}
-.timekeeper .tk-chip {
-  flex: none;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--border-primary);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  color: var(--text-secondary);
-  transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
-}
-.timekeeper .tk-chip:hover {
-  color: var(--text-primary);
-}
-.timekeeper .tk-chip[aria-pressed="true"] {
-  border-color: var(--text-primary);
-  background: var(--text-primary);
-  color: var(--bg-primary);
-  font-weight: 600;
-}
-.timekeeper .tk-people-list {
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 0.35rem 0.5rem 0.6rem;
-  overflow-y: auto;
-  list-style: none;
-  border-top: 1px solid var(--border-secondary);
-}
-.timekeeper .tk-people-list li {
-  animation: tk-row-in 260ms ease-out;
-}
-@keyframes tk-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-.timekeeper .tk-person {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  width: 100%;
-  padding: 0.5rem;
-  border-radius: 0.65rem;
-  text-align: left;
-  transition: background-color 120ms ease-out;
-}
-.timekeeper .tk-person:hover,
-.timekeeper .tk-person[data-active] {
-  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
-}
-.timekeeper .tk-person-avatar {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 2px var(--tk-live);
-}
-.timekeeper .tk-person[data-own] .tk-person-avatar {
-  box-shadow: 0 0 0 2.5px var(--tk-you);
-}
-.timekeeper .tk-person-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.timekeeper .tk-person-name,
-.timekeeper .tk-person-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.timekeeper .tk-person-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.timekeeper .tk-person-detail,
-.timekeeper .tk-person-time {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-.timekeeper .tk-person-time {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-.timekeeper .tk-people-empty {
-  padding: 0.9rem;
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
 }
 
 /* Dock */
@@ -1188,46 +1055,10 @@
   color: var(--text-secondary);
 }
 
-/* Stacked: map, dock, then a swipeable strip of people. */
+/* Stacked: the dock sits below the map. */
 .timekeeper .tk-map[data-layout="stacked"] .tk-dock-wrap {
-  order: 1;
   padding: 0.5rem;
   border-top: 1px solid var(--border-primary);
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-map-panel {
-  order: 2;
-  padding-bottom: 0.75rem;
-  border-top: 1px solid var(--border-primary);
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-people-head {
-  padding: 0.75rem 0.75rem 0.5rem;
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-chips {
-  padding: 0 0.75rem 0.6rem;
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-people-list {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0 0.75rem 0.25rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  border-top: 0;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.75rem;
-  scrollbar-width: none;
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-people-list li {
-  flex: 0 0 auto;
-  width: min(250px, 74%);
-  scroll-snap-align: start;
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-person {
-  height: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--border-primary);
-}
-.timekeeper .tk-map[data-layout="stacked"] .tk-people-empty {
-  padding: 0 0.75rem;
 }
 @container tk-map (max-width: 600px) {
   .timekeeper .tk-dock:not([data-phase="studying"]) {
@@ -1256,33 +1087,11 @@
   }
 }
 
-/* Overlay: a floating list on the left and a floating dock below. */
-.timekeeper .tk-map[data-layout="overlay"] .tk-map-panel {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  max-height: calc(100% - 24px);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  width: 320px;
-  overflow: hidden;
-  background: var(--tk-glass);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--border-primary);
-  border-radius: 0.9rem;
-  box-shadow: var(--tk-float-shadow);
-}
-.timekeeper .tk-map[data-layout="overlay"] .tk-people {
-  flex: 0 1 auto;
-}
-.timekeeper .tk-map[data-layout="overlay"] .tk-people-list {
-  flex: 0 1 auto;
-}
+/* Overlay: the dock floats over the bottom of the map. */
 .timekeeper .tk-map[data-layout="overlay"] .tk-dock-wrap {
   position: absolute;
-  left: 348px;
-  right: 72px;
+  left: 64px;
+  right: 64px;
   bottom: 18px;
   z-index: 10;
   display: flex;
