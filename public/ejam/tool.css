@@ -1062,6 +1062,11 @@
     &:where([dir="rtl"], [dir="rtl"] *) {
         animation-direction: reverse;
     }
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        background-image: none;
+        -webkit-text-fill-color: currentColor;
+    }
 }
 :where(body:has([data-ejam-chrome=tool])) .animate-caret-blink {
     animation: caret-blink 1.25s ease-out infinite;
