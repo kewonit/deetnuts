@@ -99,7 +99,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@next/eslint-plugin-next": "^16.4.6",
     "@playwright/test": "1.65.1",
-    "@types/csv-parse": "^1.1.12",
+    "@types/csv-parse": "^1.2.5",
     "@types/js-yaml": "^4.0.9",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
