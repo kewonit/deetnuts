@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -12,18 +11,13 @@ import {
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import MhtPill from "@/components/admissions/MhtPill";
-import CutoffChart from "./CutoffChart";
 import {
   compareMhtCetScore,
-  describeMhtCetMargin,
-  formatMhtCetMargin,
   rankHeat,
   type MhtCetScore,
-  type MhtCetVerdict,
 } from "@/lib/admissions/mht-cet-score";
 import type {
   CounsellingBody,
-  CutoffChartPoint,
   CutoffSelection,
   JeeExamId,
 } from "@/lib/jee-cutoffs/types";
@@ -38,7 +32,6 @@ import {
   quotaLabel,
 } from "@/lib/jee-cutoffs/labels";
 
-type Mode = "grid" | "seat";
 type Sort = "rank" | "name";
 type Slice = {
   body: CounsellingBody;
@@ -49,7 +42,8 @@ type Slice = {
 };
 type Cell = { opening: number; closing: number; pool: YearPool };
 
-const MODE_STORAGE_KEY = "deetnuts:jee-cutoff-mode:v1";
+// Left behind by the removed table switch.
+const RETIRED_MODE_STORAGE_KEY = "deetnuts:jee-cutoff-mode:v1";
 const SEAT_STORAGE_KEY = "deetnuts:jee-seat:v1";
 
 // JoSAA ranks each category seat against that category's rank list.
@@ -90,16 +84,6 @@ function parseRank(text: string): MhtCetScore | null {
   if (!/^\d+$/.test(text.trim())) return null;
   const value = Number(text.trim());
   return value >= 1 && value <= 2_000_000 ? { mode: "rank", value } : null;
-}
-
-function Verdict({ verdict }: { verdict: MhtCetVerdict | null }) {
-  if (!verdict) return <span className="mht-na">—</span>;
-  return (
-    <span className="mht-verdict" data-status={verdict.status}>
-      <span aria-hidden="true">{formatMhtCetMargin(verdict, "rank")}</span>
-      <span className="mht-sr">{describeMhtCetMargin(verdict, "rank")}</span>
-    </span>
-  );
 }
 
 type SeatMemory = Partial<
@@ -182,8 +166,6 @@ export function JeeYearExplorer({
     gender: initial.gender,
     seatType: initial.seatType,
   }));
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("grid");
   const [sort, setSort] = useState<Sort>("rank");
   const [query, setQuery] = useState("");
   const [rankText, setRankText] = useState("");
@@ -237,12 +219,7 @@ export function JeeYearExplorer({
     return { body, round, quota, gender, seatType };
   };
 
-  const writeHash = (
-    next: Slice,
-    nextOpen: string | null,
-    nextMode: Mode,
-    push: boolean,
-  ) => {
+  const writeHash = (next: Slice) => {
     const params = new URLSearchParams({
       body: next.body,
       round: String(next.round),
@@ -250,13 +227,7 @@ export function JeeYearExplorer({
       seatType: next.seatType,
       gender: next.gender,
     });
-    if (nextOpen) params.set("offering", nextOpen);
-    if (nextMode === "seat") params.set("view", "seat");
-    history[push ? "pushState" : "replaceState"](
-      null,
-      "",
-      `${location.pathname}#${params}`,
-    );
+    history.pushState(null, "", `${location.pathname}#${params}`);
   };
 
   const update = (next: Partial<Slice>) => {
@@ -272,9 +243,11 @@ export function JeeYearExplorer({
         seatType: resolved.seatType,
         gender: resolved.gender,
       });
-      setRankText(readSeatMemory()[exam]?.ranks?.[resolved.seatType] ?? "");
+      const rank = readSeatMemory()[exam]?.ranks?.[resolved.seatType] ?? "";
+      setRankText(rank);
+      if (!rank) setOnlyCleared(false);
     }
-    writeHash(resolved, openId, mode, true);
+    writeHash(resolved);
   };
 
   useEffect(() => {
@@ -289,8 +262,6 @@ export function JeeYearExplorer({
           gender: hash.get("gender") ?? undefined,
           seatType: hash.get("seatType") ?? undefined,
         }),
-        open: hash.get("offering"),
-        mode: hash.get("view") === "seat" ? ("seat" as const) : null,
       };
     };
     const memory = readSeatMemory()[exam];
@@ -303,14 +274,12 @@ export function JeeYearExplorer({
           gender: memory?.gender ?? state.slice.gender,
         });
     setSlice(restored);
-    setOpenId(state.open);
     setRankText(memory?.ranks?.[restored.seatType] ?? "");
-    setMode(
-      state.mode ??
-        (window.localStorage.getItem(MODE_STORAGE_KEY) === "seat"
-          ? "seat"
-          : "grid"),
-    );
+    try {
+      window.localStorage.removeItem(RETIRED_MODE_STORAGE_KEY);
+    } catch {
+      // Nothing to clear without storage.
+    }
 
     const atAnchor = () =>
       Boolean(anchorId) && location.hash === `#${anchorId}`;
@@ -324,10 +293,7 @@ export function JeeYearExplorer({
         rankRef.current?.focus({ preventScroll: true });
         return;
       }
-      const next = fromHash();
-      setSlice(next.slice);
-      setOpenId(next.open);
-      if (next.mode) setMode(next.mode);
+      setSlice(fromHash().slice);
     };
     const focusSearch = (event: KeyboardEvent) => {
       if (
@@ -410,10 +376,7 @@ export function JeeYearExplorer({
       cell,
       paperTwo,
       verdict,
-      visible:
-        matches &&
-        (mode === "grid" || cell !== null) &&
-        (!onlyCleared || verdict?.status === "cleared"),
+      visible: matches && (!onlyCleared || verdict?.status === "cleared"),
     };
   });
   listed.sort((a, b) => {
@@ -463,36 +426,6 @@ export function JeeYearExplorer({
       : `${degree} · ${duration} years`;
   };
 
-  const chartFor = (index: number): CutoffChartPoint[] => {
-    const maxRound = rounds.at(-1) ?? 1;
-    const matching = bodyRows.filter(
-      (row) =>
-        row.program === index &&
-        row.pool.quota === slice.quota &&
-        row.pool.gender === slice.gender &&
-        row.pool.seatType === slice.seatType,
-    );
-    return Array.from({ length: maxRound }, (_, offset) => {
-      const row = matching.find((candidate) => candidate.round === offset + 1);
-      return {
-        label: `R${offset + 1}`,
-        round: offset + 1,
-        openingRank: row?.opening ?? null,
-        closingRank: row?.closing ?? null,
-      };
-    });
-  };
-
-  const changeMode = (next: Mode) => {
-    setMode(next);
-    window.localStorage.setItem(MODE_STORAGE_KEY, next);
-    writeHash(slice, openId, next, false);
-  };
-  const toggleProgram = (id: string) => {
-    const next = openId === id ? null : id;
-    setOpenId(next);
-    writeHash(slice, next, mode, false);
-  };
   const changeRank = (text: string) => {
     setRankText(text);
     writeSeatMemory(exam, { rank: [slice.seatType, text.trim()] });
@@ -505,7 +438,6 @@ export function JeeYearExplorer({
     <div
       id={anchorId}
       className="mht-cutoff-explorer jee-explorer"
-      data-mode={mode}
       data-scored={score ? "" : undefined}
     >
       <div className="mht-xbar">
@@ -645,8 +577,8 @@ export function JeeYearExplorer({
               /
             </kbd>
           </label>
-          <div className="mht-xbar-tools">
-            {score && mode === "seat" ? (
+          {score && compared.length > 0 ? (
+            <div className="mht-xbar-tools">
               <label className="mht-check">
                 <input
                   type="checkbox"
@@ -655,24 +587,8 @@ export function JeeYearExplorer({
                 />
                 Only what I clear
               </label>
-            ) : null}
-            <div className="mht-seg" role="group" aria-label="Table view">
-              <button
-                type="button"
-                aria-pressed={mode === "seat"}
-                onClick={() => changeMode("seat")}
-              >
-                Your seat
-              </button>
-              <button
-                type="button"
-                aria-pressed={mode === "grid"}
-                onClick={() => changeMode("grid")}
-              >
-                All categories
-              </button>
             </div>
-          </div>
+          ) : null}
         </div>
       </div>
 
@@ -711,11 +627,8 @@ export function JeeYearExplorer({
 
       {visibleCount === 0 ? (
         <div className="mht-empty">
-          <p>
-            {search
-              ? `No program matches “${query.trim()}”.`
-              : `No ${slice.seatType} seats in this round.`}
-          </p>
+          {/* With only the filter active, the status line above already says "Clears 0 of N". */}
+          {search ? <p>No program matches “{query.trim()}”.</p> : null}
           <div className="mht-empty-actions">
             {search ? (
               <button
@@ -725,7 +638,8 @@ export function JeeYearExplorer({
               >
                 Clear search
               </button>
-            ) : onlyCleared ? (
+            ) : null}
+            {onlyCleared ? (
               <button
                 type="button"
                 className="mht-btn mht-btn-sm"
@@ -733,294 +647,141 @@ export function JeeYearExplorer({
               >
                 Show every program
               </button>
-            ) : (
-              <button
-                type="button"
-                className="mht-btn mht-btn-sm"
-                onClick={() => changeMode("grid")}
-              >
-                All categories
-              </button>
-            )}
+            ) : null}
           </div>
         </div>
       ) : null}
 
-      {mode === "seat" ? (
+      {columns.length > 3 ? (
+        <p className="mht-grid-hint" aria-hidden="true">
+          Swipe sideways for every category.
+        </p>
+      ) : null}
+      <div
+        className="mht-grid-scroll"
+        role="region"
+        aria-label={`Closing ranks for every category, ${caption}`}
+        tabIndex={0}
+        hidden={visibleCount === 0}
+      >
         <table
-          className="mht-compare jee-seat-table"
-          hidden={visibleCount === 0}
+          className="mht-grid jee-grid"
+          style={{ "--grid-cols": columns.length } as CSSProperties}
         >
           <caption className="mht-sr">
-            {slice.seatType} closing and opening ranks, {caption}
+            Closing and opening ranks by category, {caption}
           </caption>
           <thead>
             <tr>
-              <th
-                scope="col"
-                className="mht-c-program"
-                aria-sort={sort === "name" ? "ascending" : "none"}
-              >
+              <th scope="col">
                 <button
                   type="button"
                   className="mht-sort"
-                  onClick={() => setSort("name")}
+                  aria-pressed={sort === "name"}
+                  onClick={() => setSort(sort === "name" ? "rank" : "name")}
                 >
                   Program
                 </button>
               </th>
-              <th
-                scope="col"
-                className="mht-c-pct"
-                aria-sort={sort === "rank" ? "ascending" : "none"}
-              >
-                <button
-                  type="button"
-                  className="mht-sort"
-                  onClick={() => setSort("rank")}
+              {columns.map((column) => (
+                <th
+                  key={column}
+                  scope="col"
+                  data-selected={column === slice.seatType ? "" : undefined}
                 >
-                  Closing
-                </button>
-              </th>
-              <th scope="col" className="mht-c-rank">
-                Opening
-              </th>
-              {score ? (
-                <th scope="col" className="mht-c-you">
-                  vs you
+                  <button
+                    type="button"
+                    className="mht-sort"
+                    aria-pressed={column === slice.seatType}
+                    title={`Sort by ${column} closing rank`}
+                    onClick={() => {
+                      setSort("rank");
+                      if (column !== slice.seatType)
+                        update({ seatType: column });
+                    }}
+                  >
+                    {column.replace(" (PwD)", " PwD")}
+                  </button>
                 </th>
-              ) : null}
+              ))}
             </tr>
           </thead>
           <tbody>
-            {listed.map(({ index, program, cell, verdict, visible }) => {
-              if (!cell) return null;
-              const open = openId === program.id;
-              const panelId = `program-${program.id}`;
+            {listed.map(({ index, program, visible }) => {
               const programHref = programPath(index);
-              const poolHref = poolPath(index, cell.pool);
               return (
-                <Fragment key={program.id}>
-                  <tr
-                    className="mht-program-row"
-                    data-status={verdict?.status}
-                    data-open={open ? "" : undefined}
-                    hidden={!visible}
-                  >
-                    <th scope="row" className="mht-c-program">
-                      <button
-                        type="button"
-                        className="mht-program-toggle"
-                        aria-expanded={open}
-                        aria-controls={panelId}
-                        onClick={() => toggleProgram(program.id)}
-                      >
-                        <span>
-                          {program.name}
-                          {degreeLine(index) ? (
-                            <small className="jee-degree">
-                              {degreeLine(index)}
-                            </small>
-                          ) : null}
-                        </span>
-                      </button>
-                      {score ? (
-                        <span className="mht-program-meta">
-                          <Verdict verdict={verdict} />
-                        </span>
-                      ) : null}
-                    </th>
-                    <td className="mht-c-pct">
-                      <strong>{formatRank(cell.closing)}</strong>
-                      <span className="mht-inline-rank">
-                        {formatRank(cell.opening)}
-                      </span>
-                    </td>
-                    <td className="mht-c-rank">{formatRank(cell.opening)}</td>
-                    {score ? (
-                      <td className="mht-c-you">
-                        <Verdict verdict={verdict} />
-                      </td>
+                <tr key={program.id} hidden={!visible}>
+                  <th scope="row">
+                    {programHref ? (
+                      <Link href={programHref}>{program.name}</Link>
+                    ) : (
+                      program.name
+                    )}
+                    {degreeLine(index) ? (
+                      <small className="jee-degree">{degreeLine(index)}</small>
                     ) : null}
-                  </tr>
-                  <tr className="mht-compare-pools" hidden={!visible || !open}>
-                    <td colSpan={score ? 4 : 3}>
-                      {open ? (
-                        <div className="mht-detail jee-detail" id={panelId}>
-                          <div className="mht-detail-head">
-                            <span>
-                              {bodyLabel(slice.body)} ·{" "}
-                              {quotaLabel(slice.quota)} · {slice.seatType} ·{" "}
-                              {genderLabel(slice.gender)}
-                            </span>
-                            <span className="mht-detail-count jee-detail-links">
-                              {programHref ? (
-                                <Link href={programHref}>Program page</Link>
-                              ) : null}
-                              {poolHref ? (
-                                <Link href={poolHref}>Seat pool page</Link>
-                              ) : null}
-                            </span>
-                          </div>
-                          <CutoffChart
-                            points={chartFor(index)}
-                            label={`${program.name} ${slice.seatType} ranks by round`}
-                          />
-                        </div>
-                      ) : null}
-                    </td>
-                  </tr>
-                </Fragment>
+                  </th>
+                  {columns.map((column) => {
+                    const cell = cells.get(index)?.get(column) ?? null;
+                    const selected = column === slice.seatType;
+                    const verdict =
+                      selected && cell && !PAPER_TWO.test(program.degree)
+                        ? compareMhtCetScore({ rankValue: cell.closing }, score)
+                        : null;
+                    const heat = cell
+                      ? rankHeat(cell.closing, columnRanks.get(column) ?? [])
+                      : null;
+                    const href = cell ? poolPath(index, cell.pool) : null;
+                    return (
+                      <td
+                        key={column}
+                        data-selected={selected ? "" : undefined}
+                        data-status={verdict?.status}
+                        style={
+                          heat === null
+                            ? undefined
+                            : // Rounded so the server and browser print the same value.
+                              ({
+                                "--heat": Math.round(heat * 1000) / 1000,
+                              } as CSSProperties)
+                        }
+                      >
+                        {cell ? (
+                          href ? (
+                            <Link
+                              href={href}
+                              className="jee-cell"
+                              title={`${column}: opening ${formatRank(cell.opening)}, closing ${formatRank(cell.closing)}`}
+                            >
+                              <span className="mht-grid-pct">
+                                {formatRank(cell.closing)}
+                              </span>
+                              <span className="mht-grid-rank">
+                                {formatRank(cell.opening)}
+                              </span>
+                            </Link>
+                          ) : (
+                            <>
+                              <span className="mht-grid-pct">
+                                {formatRank(cell.closing)}
+                              </span>
+                              <span className="mht-grid-rank">
+                                {formatRank(cell.opening)}
+                              </span>
+                            </>
+                          )
+                        ) : (
+                          <span className="mht-na">—</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               );
             })}
           </tbody>
         </table>
-      ) : (
-        <>
-          {columns.length > 3 ? (
-            <p className="mht-grid-hint" aria-hidden="true">
-              Swipe sideways for every category.
-            </p>
-          ) : null}
-          <div
-            className="mht-grid-scroll"
-            role="region"
-            aria-label={`Closing ranks for every category, ${caption}`}
-            tabIndex={0}
-            hidden={visibleCount === 0}
-          >
-            <table
-              className="mht-grid jee-grid"
-              style={{ "--grid-cols": columns.length } as CSSProperties}
-            >
-              <caption className="mht-sr">
-                Closing and opening ranks by category, {caption}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <button
-                      type="button"
-                      className="mht-sort"
-                      aria-pressed={sort === "name"}
-                      onClick={() => setSort(sort === "name" ? "rank" : "name")}
-                    >
-                      Program
-                    </button>
-                  </th>
-                  {columns.map((column) => (
-                    <th
-                      key={column}
-                      scope="col"
-                      data-selected={column === slice.seatType ? "" : undefined}
-                    >
-                      <button
-                        type="button"
-                        className="mht-sort"
-                        aria-pressed={column === slice.seatType}
-                        title={`Sort by ${column} closing rank`}
-                        onClick={() => {
-                          setSort("rank");
-                          if (column !== slice.seatType)
-                            update({ seatType: column });
-                        }}
-                      >
-                        {column.replace(" (PwD)", " PwD")}
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {listed.map(({ index, program, visible }) => {
-                  const programHref = programPath(index);
-                  return (
-                    <tr
-                      key={program.id}
-                      hidden={!visible}
-                      data-current={openId === program.id ? "" : undefined}
-                    >
-                      <th scope="row">
-                        {programHref ? (
-                          <Link href={programHref}>{program.name}</Link>
-                        ) : (
-                          program.name
-                        )}
-                        {degreeLine(index) ? (
-                          <small className="jee-degree">
-                            {degreeLine(index)}
-                          </small>
-                        ) : null}
-                      </th>
-                      {columns.map((column) => {
-                        const cell = cells.get(index)?.get(column) ?? null;
-                        const selected = column === slice.seatType;
-                        const verdict =
-                          selected && cell && !PAPER_TWO.test(program.degree)
-                            ? compareMhtCetScore(
-                                { rankValue: cell.closing },
-                                score,
-                              )
-                            : null;
-                        const heat = cell
-                          ? rankHeat(
-                              cell.closing,
-                              columnRanks.get(column) ?? [],
-                            )
-                          : null;
-                        const href = cell ? poolPath(index, cell.pool) : null;
-                        return (
-                          <td
-                            key={column}
-                            data-selected={selected ? "" : undefined}
-                            data-status={verdict?.status}
-                            style={
-                              heat === null
-                                ? undefined
-                                : // Rounded so the server and browser print the same value.
-                                  ({
-                                    "--heat": Math.round(heat * 1000) / 1000,
-                                  } as CSSProperties)
-                            }
-                          >
-                            {cell ? (
-                              href ? (
-                                <Link
-                                  href={href}
-                                  className="jee-cell"
-                                  title={`${column}: opening ${formatRank(cell.opening)}, closing ${formatRank(cell.closing)}`}
-                                >
-                                  <span className="mht-grid-pct">
-                                    {formatRank(cell.closing)}
-                                  </span>
-                                  <span className="mht-grid-rank">
-                                    {formatRank(cell.opening)}
-                                  </span>
-                                </Link>
-                              ) : (
-                                <>
-                                  <span className="mht-grid-pct">
-                                    {formatRank(cell.closing)}
-                                  </span>
-                                  <span className="mht-grid-rank">
-                                    {formatRank(cell.opening)}
-                                  </span>
-                                </>
-                              )
-                            ) : (
-                              <span className="mht-na">—</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+      </div>
     </div>
   );
 }

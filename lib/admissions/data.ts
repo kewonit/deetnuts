@@ -185,6 +185,46 @@ const getCachedMhtCetMasterCollege = unstable_cache(
   { revalidate: 60 * 60 * 24 },
 );
 
+const SEAT_MATRIX_TEXT_FIELDS = [
+  "id",
+  "college_code",
+  "choice_code",
+  "course_name",
+  "seat_type",
+] as const;
+const SEAT_MATRIX_COUNT_FIELDS = [
+  "SI",
+  "MS_seats",
+  "all_india",
+  "institute_seats",
+  "minority_seats",
+  "CAP_seats",
+  "Total",
+  "OPEN_General",
+  "OPEN_Ladies",
+  "SC_General",
+  "SC_Ladies",
+  "ST_General",
+  "ST_Ladies",
+  "VJ_DT_General",
+  "VJ_DT_Ladies",
+  "NTB_General",
+  "NTB_Ladies",
+  "NTC_General",
+  "NTC_Ladies",
+  "NTD_General",
+  "NTD_Ladies",
+  "OBC_General",
+  "OBC_Ladies",
+  "SEBC_General",
+  "SEBC_Ladies",
+  "EWS_seat",
+  "TFWS_seats",
+  "DEF_total",
+  "PWD_total",
+  "orphan",
+] as const satisfies ReadonlyArray<keyof MhtCetSeatMatrixRow>;
+
 const getCachedMhtCetSeatMatrix = unstable_cache(
   async (collegeId: string): Promise<MhtCetSeatMatrixRow[]> => {
     let data: MhtCetSeatMatrixRow[];
@@ -192,8 +232,7 @@ const getCachedMhtCetSeatMatrix = unstable_cache(
       data = await getPocketBase()
         .collection("2024_mht_cet_colleges_seat_matrix")
         .getFullList<MhtCetSeatMatrixRow>({
-          fields:
-            "id,college_code,choice_code,course_name,seat_type,SI,MS_seats,all_india,institute_seats,minority_seats,CAP_seats,Total",
+          fields: [...SEAT_MATRIX_TEXT_FIELDS, ...SEAT_MATRIX_COUNT_FIELDS].join(","),
           filter: `(${collegeCodeFilter(collegeId)})`,
           sort: "course_name",
         });
@@ -209,16 +248,12 @@ const getCachedMhtCetSeatMatrix = unstable_cache(
     }
     return data.map((row) => ({
       ...row,
-      SI: Number(row.SI) || 0,
-      MS_seats: Number(row.MS_seats) || 0,
-      all_india: Number(row.all_india) || 0,
-      institute_seats: Number(row.institute_seats) || 0,
-      minority_seats: Number(row.minority_seats) || 0,
-      CAP_seats: Number(row.CAP_seats) || 0,
-      Total: Number(row.Total) || 0,
+      ...Object.fromEntries(
+        SEAT_MATRIX_COUNT_FIELDS.map((field) => [field, Number(row[field]) || 0]),
+      ),
     }));
   },
-  ["admissions-v2-mht-seat-matrix"],
+  ["admissions-v2-mht-seat-matrix-categories"],
   { revalidate: 60 * 60 * 24 },
 );
 

@@ -74,9 +74,7 @@ test("filters cascade, persist in the fragment, and support browser history", as
 });
 
 test("chart hover shows the exact opening and closing ranks", async ({ page }) => {
-  await page.goto(pagePath);
-  await page.getByRole("button", { name: "Your seat" }).click();
-  await page.locator(".mht-program-toggle").first().click();
+  await page.goto(collegePath);
   const chart = page.locator(".jee-chart svg").first();
   await chart.waitFor({ state: "attached" });
   await chart.hover();

@@ -1,4 +1,4 @@
-/* MHT-CET college pages: hero and eligibility check. Tokens and controls come from
+/* MHT-CET college pages: hero and seat matrix. Tokens and controls come from
    mht-base.css; the stats strip, cutoff explorer and source card from mht-explorer.css. */
 
 .mht-college-section { scroll-margin-top: 1rem; }
@@ -78,47 +78,20 @@
   .mht-stats { order: 4; }
 }
 
-/* ---------- Eligibility check ---------- */
-.mht-fit-start {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  padding: 1.25rem 1.5rem;
+/* ---------- Seat matrix: the cutoff grid, counting seats ---------- */
+.mht-seats { width: 100%; }
+.mht-seats :is(th, td) { vertical-align: top; }
+.mht-seats thead th:nth-child(2),
+.mht-seats td:nth-child(2) { border-right: 1px solid var(--mht-line-soft); padding-right: 0.9rem; }
+.mht-seats thead th:nth-child(3),
+.mht-seats td:nth-child(3) { padding-left: 0.9rem; }
+/* Home and other university seats read as part of the program above them. */
+.mht-seats tr[data-sub] > * { padding-top: 0; border-top: 0; }
+.mht-seats tr[data-sub] > th { color: var(--mht-ink-soft); font-size: 0.8125rem; font-weight: 500; }
+.mht-seats tr[data-sub] .mht-grid-pct { color: var(--mht-ink-soft); font-weight: 500; }
+@media (max-width: 639px) {
+  .mht-seats tr > :first-child { min-width: 8.5rem; max-width: 10rem; padding-left: 1rem; }
 }
-.mht-fit-start .mht-note { margin-top: 0; }
-.mht-form { display: grid; gap: 1.25rem; }
-.mht-fields { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-.mht-form-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--mht-line);
-}
-.mht-privacy { display: flex; gap: 0.5rem; max-width: 40rem; color: var(--mht-muted); font-size: 0.78rem; line-height: 1.5; }
-.mht-privacy svg { width: 14px; height: 14px; flex: none; margin-top: 0.15rem; }
-.mht-alert { display: flex; gap: 0.6rem; padding: 1rem; border-radius: 12px; background: var(--mht-warn-wash); color: var(--mht-ink); font-size: 0.9rem; }
-.mht-alert svg { width: 18px; height: 18px; flex: none; margin-top: 0.1rem; color: var(--mht-warn); }
-.mht-result { padding: 1.25rem; border-radius: 12px; background: var(--mht-panel-2); }
-.mht-result[data-outcome="cleared"] { background: var(--mht-good-wash); }
-.mht-result[data-outcome="missed"] { background: var(--mht-warn-wash); }
-.mht-result-head { display: flex; gap: 0.75rem; }
-.mht-result-head svg { width: 20px; height: 20px; flex: none; margin-top: 0.2rem; }
-.mht-result[data-outcome="cleared"] .mht-result-head svg { color: var(--mht-good); }
-.mht-result[data-outcome="missed"] .mht-result-head svg { color: var(--mht-warn); }
-.mht-result-kicker { color: var(--mht-muted); font-size: 0.75rem; font-weight: 600; }
-.mht-result-title { margin-top: 0.15rem; color: var(--mht-ink); font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
-.mht-result-meta { margin-top: 0.3rem; color: var(--mht-muted); font-size: 0.875rem; }
-.mht-result-history { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--mht-line); color: var(--mht-ink-soft); font-size: 0.9rem; }
-.mht-result details { margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid var(--mht-line); }
-.mht-result summary { padding: 0.5rem 0; color: var(--mht-ink); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
-.mht-result-list { display: grid; margin: 0.5rem 0 0; padding: 0; list-style: none; max-height: 28rem; overflow: auto; }
-.mht-result-list li { display: grid; gap: 0.1rem; padding: 0.7rem 0; border-top: 1px solid var(--mht-line-soft); font-size: 0.875rem; }
-.mht-result-list li span { color: var(--mht-muted); }
-.mht-result-list li span:first-child { color: var(--mht-ink); font-weight: 600; }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 640px) {
@@ -132,5 +105,4 @@
   }
   .mht-college .mht-college-identity h1 { font-size: 2.25rem; }
   .mht-college .mht-cutoffs { padding-top: 2.5rem; }
-  .mht-fields { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
 }

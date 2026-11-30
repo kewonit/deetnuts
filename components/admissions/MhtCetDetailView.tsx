@@ -1,11 +1,11 @@
 import Link from "next/link";
-import AdmissionsFitGate from "@/components/admissions/AdmissionsFitGate";
 import AdmissionsFilters from "@/components/admissions/AdmissionsFilters";
 import AdmissionsJsonLd from "@/components/admissions/AdmissionsJsonLd";
 import { ShareAdmissionsPage } from "@/components/admissions/AdmissionsActions";
 import CopyCollegeCode from "@/components/admissions/CopyCollegeCode";
 import CollegeIdentityMedia from "@/components/admissions/CollegeIdentityMedia";
 import CutoffObservations from "@/components/admissions/CutoffObservations";
+import MhtSeatMatrix from "@/components/admissions/MhtSeatMatrix";
 import ProvenanceCard from "@/components/admissions/ProvenanceCard";
 import type { MhtCetCollegeDetailModel } from "@/lib/admissions/types";
 import type { MhtCetPeerCollege } from "@/lib/admissions/mht-cet-peers";
@@ -151,41 +151,14 @@ export default function MhtCetDetailView({
           </div>
         </section>
 
-        <AdmissionsFitGate
-          system="mht-cet"
-          year={model.selectedYear}
-          round={model.selectedRound}
-          collegeId={college.collegeId}
-        />
-
         {model.seatMatrix.length > 0 ? (
           <section id="seats" className="mht-section mht-college-section" aria-labelledby="mht-seats-title">
-            <div className="mht-page">
+            <div className="mht-page mht-page-wide">
               <div className="mht-section-head">
                 <h2 id="mht-seats-title">2024 seat matrix</h2>
               </div>
               <div className="mht-card">
-                <table className="mht-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Program</th>
-                      <th scope="col">Seat type</th>
-                      <th scope="col" className="mht-num">Seats</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {model.seatMatrix.map((row) => (
-                      <tr key={row.id}>
-                        <th scope="row">
-                          {row.course_name}
-                          <small>{row.choice_code}</small>
-                        </th>
-                        <td>{row.seat_type || "Not listed"}</td>
-                        <td className="mht-num">{row.SI || row.Total || "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <MhtSeatMatrix rows={model.seatMatrix} />
               </div>
             </div>
           </section>
