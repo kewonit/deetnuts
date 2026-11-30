@@ -114,12 +114,6 @@ html.dark .theme-settings-backdrop {
   color: var(--admissions-ink);
 }
 
-.admissions-panel {
-  border: 1px solid var(--admissions-line);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
 .admissions-surface section[id] {
   scroll-margin-top: 5.5rem;
 }

@@ -71,6 +71,29 @@ export interface MhtCetSeatMatrixRow {
   minority_seats: number;
   CAP_seats: number;
   Total: number;
+  OPEN_General: number;
+  OPEN_Ladies: number;
+  SC_General: number;
+  SC_Ladies: number;
+  ST_General: number;
+  ST_Ladies: number;
+  VJ_DT_General: number;
+  VJ_DT_Ladies: number;
+  NTB_General: number;
+  NTB_Ladies: number;
+  NTC_General: number;
+  NTC_Ladies: number;
+  NTD_General: number;
+  NTD_Ladies: number;
+  OBC_General: number;
+  OBC_Ladies: number;
+  SEBC_General: number;
+  SEBC_Ladies: number;
+  EWS_seat: number;
+  TFWS_seats: number;
+  DEF_total: number;
+  PWD_total: number;
+  orphan: number;
 }
 
 export interface MhtCetCollegeDetailModel {
@@ -91,43 +114,3 @@ export interface MhtCetCollegeDetailModel {
 }
 
 export type AdmissionsDetailModel = MhtCetCollegeDetailModel;
-
-export type FitOutcome = "cleared" | "missed";
-
-export interface FitObservation {
-  id: string;
-  programId: string;
-  programCode: string;
-  programName: string;
-  seatPool: string;
-  year: number;
-  round: number;
-  metric: "rank" | "percentile";
-  candidateValue: number;
-  closingValue: number;
-  margin: number;
-  outcome: FitOutcome;
-  sourceDocument?: string | null;
-  sourcePage?: number | null;
-  sourceUrl?: string | null;
-}
-
-export interface HistoricalFitYear {
-  year: number;
-  comparable: boolean;
-  cleared: boolean;
-  bestMargin: number | null;
-}
-
-export interface HistoricalFitSummary {
-  comparableYears: number;
-  clearedYears: number;
-  years: HistoricalFitYear[];
-}
-
-export interface FitResponseV1 {
-  status: "ok" | "no-comparable-data" | "partial";
-  observations: FitObservation[];
-  history: HistoricalFitSummary | null;
-  provenance: DataProvenance;
-}

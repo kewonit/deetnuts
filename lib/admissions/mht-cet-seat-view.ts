@@ -9,11 +9,19 @@ export const MHT_CET_SEAT_SPECIALS = [
   { value: "defence", label: "Defence" },
   { value: "pwd", label: "PWD" },
   { value: "orphan", label: "Orphan" },
+  { value: "minority", label: "Minority" },
 ] as const;
+
+// Type E (border-area) candidates have no home university, so they compete for
+// the seats open to other universities.
+export const MHT_CET_NO_HOME_UNIVERSITY = "none";
 
 const CATEGORY_IDS = MHT_CET_CATEGORY_OPTIONS.map((option) => option.value);
 const SPECIAL_IDS = MHT_CET_SEAT_SPECIALS.map((option) => option.value);
-const UNIVERSITY_IDS = new Set<string>(MHT_CET_HOME_UNIVERSITIES.map((option) => option.id));
+const UNIVERSITY_IDS = new Set<string>([
+  ...MHT_CET_HOME_UNIVERSITIES.map((option) => option.id),
+  MHT_CET_NO_HOME_UNIVERSITY,
+]);
 
 const HOME_SCOPE = "Home university";
 const OTHER_SCOPE = "Other university";
@@ -74,34 +82,7 @@ export function parseMhtCetSeatView(raw: string | null): MhtCetSeatView | null {
   }
 }
 
-export function seatViewFromCandidate(candidate: {
-  categoryId: string;
-  ladiesSeatEligible: boolean;
-  homeUniversityId?: string | null;
-}): MhtCetSeatView | null {
-  if (!isCategoryId(candidate.categoryId)) return null;
-  const homeUniversityId =
-    candidate.homeUniversityId && UNIVERSITY_IDS.has(candidate.homeUniversityId)
-      ? candidate.homeUniversityId
-      : null;
-  return {
-    categoryId: candidate.categoryId,
-    gender: candidate.ladiesSeatEligible ? "ladies" : "general",
-    homeUniversityId,
-    special: "none",
-  };
-}
-
-export function seatCaption(view: MhtCetSeatView): string {
-  if (view.special !== "none") {
-    return MHT_CET_SEAT_SPECIALS.find((option) => option.value === view.special)?.label ?? view.special;
-  }
-  const category =
-    MHT_CET_CATEGORY_OPTIONS.find((option) => option.value === view.categoryId)?.label ?? view.categoryId;
-  return `${category}, ${view.gender === "ladies" ? "Ladies" : "General"}`;
-}
-
-export function seatCandidates<T extends SeatRow>(rows: T[], view: MhtCetSeatView): T[] {
+function seatCandidates<T extends SeatRow>(rows: T[], view: MhtCetSeatView): T[] {
   const family = view.special === "none" ? view.categoryId : view.special;
   const inFamily = rows.filter((row) => row.poolFamily === family);
   if (view.special !== "none") {
@@ -158,18 +139,4 @@ export function matchFamilySeat<T extends SeatRow>(
     ? { ...view, categoryId: family, special: "none" }
     : { ...view, special: family as MhtCetSeatSpecial };
   return matchProgramSeat(rows, familyView, collegeHomeUniversityId);
-}
-
-export function seatPlaceLine(
-  rows: SeatRow[],
-  view: MhtCetSeatView,
-  collegeHomeUniversityId: string | null,
-): string {
-  const pool = seatCandidates(rows, view);
-  if (pool.length === 0) return "This seat is not published for this college.";
-  if (!hasHomeSplit(pool)) return "This college has one statewide cutoff.";
-  if (!view.homeUniversityId) return "Choose your home university.";
-  return view.homeUniversityId === collegeHomeUniversityId
-    ? "Your home university"
-    : "Outside your home university";
 }

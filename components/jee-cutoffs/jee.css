@@ -86,11 +86,9 @@
   font-size: 0.75rem;
   font-weight: 400;
 }
-.jee-explorer .mht-program-toggle > span { min-width: 0; }
 
 .jee-grid tbody th a { color: inherit; text-decoration: none; }
 .jee-grid tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.jee-grid tbody tr[data-current] > th { box-shadow: inset 3px 0 0 var(--mht-accent); }
 .jee-grid td:has(.jee-cell) { padding: 0; }
 .jee-cell {
   display: block;
@@ -102,12 +100,6 @@
 /* Opening ranks sit on shaded cells, so they use the softer ink, not the muted one. */
 .jee-grid .mht-grid-rank { color: var(--mht-ink-soft); }
 .jee-grid tr > td:last-child .jee-cell { padding-right: 1.25rem; }
-
-.jee-detail { margin-bottom: 0.25rem; }
-.jee-detail .mht-detail-head { margin-bottom: 0.75rem; }
-.jee-detail-links { display: inline-flex; gap: 1rem; }
-.jee-detail-links a { color: var(--mht-ink); font-weight: 500; text-decoration: none; }
-.jee-detail-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .jee-years { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
 .jee-years .mht-chip { text-decoration: none; }

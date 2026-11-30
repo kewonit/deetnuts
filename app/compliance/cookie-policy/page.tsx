@@ -96,21 +96,15 @@ const FUNCTIONAL: Row[] = [
     duration: "Until you select System or clear site data.",
   },
   {
-    name: <code>deetnuts:admissions-profile:v1:*</code>,
+    name: <><code>deetnuts:mht-cet-score:v1</code>, <code>deetnuts:mht-cet-seat-view:v1</code></>,
     type: "Local storage",
-    purpose: "Stores a candidate profile that you save for comparison on this device.",
-    duration: "Until you select Clear profile, replace the profile or clear site data.",
-  },
-  {
-    name: <><code>deetnuts:mht-cet-score:v1</code>, <code>deetnuts:mht-cet-seat-view:v1</code>, <code>deetnuts:mht-cet-cutoff-mode:v1</code></>,
-    type: "Local storage",
-    purpose: "Remember the rank or percentile you entered, the seat categories you selected and the list or grid view on MHT-CET cutoff pages.",
+    purpose: "Remember the rank or percentile you entered and the seat categories you selected on MHT-CET cutoff pages.",
     duration: "Until you change or clear the value, or clear site data.",
   },
   {
-    name: <><code>deetnuts:jee-seat:v1</code>, <code>deetnuts:jee-cutoff-mode:v1</code></>,
+    name: <code>deetnuts:jee-seat:v1</code>,
     type: "Local storage",
-    purpose: "Remember the seat pool and view mode you selected on JEE cutoff pages.",
+    purpose: "Remembers the seat pool you selected on JEE cutoff pages.",
     duration: "Until you change the selection or clear site data.",
   },
   {
