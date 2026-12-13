@@ -31,9 +31,9 @@
     "verify:index-lineage": "pnpm --filter @ejam/data-cli verify-index-lineage"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3"
   }
 }
